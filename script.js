@@ -1,5 +1,29 @@
 const projects = [
   {
+    title: "Ceraikan Aku Sekali Lagi",
+    category: "content",
+    categoryLabel: "Drama · iQIYI",
+    meta: "Teaser & highlight editing",
+    image: "assets/images/ceraikan-aku-sekali-lagi.webp",
+    imageAlt: "Rose-gold title artwork for Ceraikan Aku Sekali Lagi",
+    landscapeArtwork: true,
+    roles: ["Edited the series teaser", "Cut episodic highlights for the promotional campaign"],
+    link: "https://drive.google.com/file/d/1joxzhTJPKgUrca-c-mEkaIX3ZawwJKl7/view?usp=drivesdk",
+    linkLabel: "Watch Teaser 1"
+  },
+  {
+    title: "Sepatu Merah Stileto",
+    category: "ai",
+    categoryLabel: "AI drama · MetroWealth Pictures",
+    meta: "AI production & video editing",
+    image: "assets/images/sepatu-merah-stileto.webp",
+    imageAlt: "Leto and Stila react to a flying catfish in the Episode 1 artwork",
+    landscapeArtwork: true,
+    roles: ["Planned shots and storyboards", "Generated AI video and maintained character continuity", "Edited episodes and promotional clips"],
+    link: "https://drive.google.com/drive/folders/1xfvUK9_s5NnjOc8kc-8mI-Iz7E8_iVb3",
+    linkLabel: "View episodes on Google Drive"
+  },
+  {
     title: "Jangan Pandang Belakang 2",
     category: "film",
     categoryLabel: "Film",
@@ -289,9 +313,15 @@ const escapeHTML = (value) =>
     return entities[character];
   });
 
+function projectArtwork(project) {
+  const image = `<img class="project-image" src="${project.image}" alt="${escapeHTML(project.imageAlt)}" loading="lazy">`;
+  if (!project.landscapeArtwork) return image;
+  return `<div class="landscape-artwork" style="background-image: url('${project.image}')">${image}</div>`;
+}
+
 function cardMarkup(project, index) {
   const visual = project.image
-    ? `<img class="project-image" src="${project.image}" alt="${escapeHTML(project.imageAlt)}" loading="lazy">`
+    ? projectArtwork(project)
     : `<div class="project-placeholder" aria-hidden="true"><span>${escapeHTML(project.title)}</span></div>`;
 
   return `
@@ -337,10 +367,12 @@ function openProject(index) {
 
   modalVisual.classList.toggle("is-placeholder", !project.image);
   modalVisual.style.backgroundImage = project.image ? `url("${project.image}")` : "";
-  modalVisual.innerHTML = project.image ? "" : `<span>${escapeHTML(project.title)}</span>`;
+  modalVisual.innerHTML = project.landscapeArtwork ? projectArtwork(project) : "";
+  if (!project.image) modalVisual.innerHTML = `<span>${escapeHTML(project.title)}</span>`;
 
   if (project.link) {
     modalLink.href = project.link;
+    modalLink.textContent = project.linkLabel || "View project files";
     modalLink.hidden = false;
   } else {
     modalLink.removeAttribute("href");
@@ -420,6 +452,8 @@ function observeReveals(root = document) {
 }
 
 document.documentElement.classList.add("motion-ready");
+const selectedProjectTotal = document.querySelector(".hero-stats > div:nth-child(2) > strong");
+if (selectedProjectTotal) selectedProjectTotal.textContent = String(projects.length);
 renderProjects();
 observeReveals();
 

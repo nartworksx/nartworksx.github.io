@@ -729,6 +729,37 @@ button {
   text-transform: uppercase;
 }
 
+.landscape-artwork {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background-position: center;
+  background-size: cover;
+}
+
+.landscape-artwork::before {
+  content: "";
+  position: absolute;
+  inset: -30px;
+  background: inherit;
+  filter: blur(26px) brightness(0.43);
+}
+
+.landscape-artwork .project-image {
+  object-fit: contain;
+  object-position: center 30%;
+}
+
+.modal-link[hidden] {
+  display: none;
+}
+
+.modal-visual .landscape-artwork .project-image {
+  object-position: center;
+  filter: none;
+}
+
 .project-shade {
   position: absolute;
   inset: 0;
@@ -988,6 +1019,7 @@ button {
 }
 
 .modal-visual {
+  position: relative;
   min-height: 580px;
   background: #191919 center / cover no-repeat;
 }
