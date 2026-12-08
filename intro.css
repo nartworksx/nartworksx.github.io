@@ -1,0 +1,126 @@
+.intro-replay {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 0;
+  padding: 10px 12px;
+  background: transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: .78rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.intro-replay[hidden] { display: none; }
+.intro-replay-icon {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  padding-left: 2px;
+  color: var(--accent);
+  font-size: 9px;
+}
+.intro-replay:hover { color: var(--accent); }
+html.cut-open, html.cut-open body { overflow: hidden; }
+.cut-dialog {
+  --cut-accent: #ff6b48;
+  --cut-paper: #f3eee4;
+  --cut-margin: clamp(16px, 3.7vw, 78px);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #10110f;
+  color: var(--cut-paper);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+.cut-dialog:not([open]) { display: none; }
+.cut-dialog[open] { display: flex; flex-direction: column; }
+.cut-dialog::backdrop { background: transparent; }
+.cut-transport-head, .cut-controls { display: flex; align-items: center; justify-content: space-between; }
+.cut-transport-head {
+  flex: none;
+  min-height: clamp(44px, 7vh, 74px);
+  gap: 14px;
+  margin-inline: var(--cut-margin);
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid #40403a;
+}
+.cut-brand, .cut-time { display: inline-flex; align-items: center; }
+.cut-brand { gap: 10px; font-size: 12px; font-weight: 800; letter-spacing: .15em; }
+.cut-brand i {
+  width: 13px;
+  height: 13px;
+  transform: skewX(-17deg);
+  border-inline: 4px solid var(--cut-accent);
+}
+.cut-time {
+  gap: 8px;
+  font: 500 12px/1 Consolas, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .09em;
+}
+.cut-time i { width: 6px; height: 6px; background: var(--cut-accent); border-radius: 50%; }
+.cut-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#cut-film { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cut-transport-foot {
+  flex: none;
+  margin-inline: var(--cut-margin);
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), clamp(9px, 1.9vh, 24px));
+}
+.cut-ruler { position: relative; display: flex; height: 8px; border-top: 1px solid #4b4b43; }
+.cut-ruler i { width: 25%; border-left: 1px solid #77776e; height: 5px; }
+.cut-ruler i:last-of-type { border-right: 1px solid #77776e; }
+#cut-progress {
+  position: absolute; left: 0; top: -1px; height: 2px; width: 100%;
+  background: var(--cut-accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.cut-controls { min-height: 48px; padding-top: clamp(3px, .75vh, 10px); }
+.cut-sound, .cut-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  cursor: pointer;
+  font: 650 14px/1 "Helvetica Neue", Arial, sans-serif;
+}
+.cut-sound {
+  padding: 0 17px;
+  border: 1px solid var(--cut-paper);
+  border-radius: 4px;
+  color: #171712;
+  background: var(--cut-paper);
+}
+.cut-sound:hover { background: #ffdbba; }
+.cut-sound .cut-sound-waves, .cut-sound[data-audible="true"] .cut-sound-cross { display: none; }
+.cut-sound[data-audible="true"] .cut-sound-waves { display: block; }
+.cut-skip { padding: 0 3px 0 14px; border: 0; color: var(--cut-paper); background: transparent; }
+.cut-skip:hover { color: var(--cut-accent); }
+.cut-dialog button:focus-visible, .intro-replay:focus-visible { outline: 2px solid #ff825d; outline-offset: 3px; }
+@media (max-width: 420px) {
+  .hero-actions:has(.intro-replay:not([hidden])) .button-quiet { width: auto; }
+  .hero-actions .intro-replay { padding-inline: 6px; }
+}
+@media (max-height: 440px) {
+  .cut-transport-head { min-height: 32px; }
+  .cut-transport-foot { padding-bottom: max(3px, env(safe-area-inset-bottom, 0px)); }
+  .cut-controls { min-height: 42px; padding-top: 0; }
+}

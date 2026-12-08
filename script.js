@@ -462,3 +462,5 @@ window.addEventListener("scroll", updateHeader, { passive: true });
 updateHeader();
 
 document.querySelector("#current-year").textContent = new Date().getFullYear();
+
+import("./intro.js").catch(error => console.warn("Could not load portfolio intro.", error));
