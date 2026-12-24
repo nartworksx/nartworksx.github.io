@@ -6,7 +6,36 @@
   const replay = document.querySelector("#intro-replay");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const root = document.documentElement;
-  let fallback;
+  const sound = dialog.querySelector("audio");
+  const soundButton = dialog.querySelector(".intro-audio");
+  let fallback, startedAt;
+
+  function soundState(audible) {
+    soundButton.classList.toggle("audible", audible);
+    soundButton.setAttribute("aria-label", audible ? "Mute sound" : "Enable sound");
+  }
+
+  function elapsed() {
+    const motion = logo.getAnimations().find(a => a.animationName === "logo-arrival");
+    return Math.min(4, (motion?.currentTime ?? performance.now() - startedAt) / 1000);
+  }
+
+  function playSound() {
+    sound.currentTime = elapsed();
+    sound.play().catch(() => soundState(false));
+  }
+
+  sound.addEventListener("playing", () => {
+    if (!dialog.open) return sound.pause();
+    const time = elapsed();
+    if (Math.abs(time - sound.currentTime) > .09) sound.currentTime = time;
+    soundState(true);
+  });
+  sound.addEventListener("pause", () => soundState(false));
+  soundButton.addEventListener("click", () => {
+    if (sound.paused) playSound();
+    else sound.pause();
+  });
 
   function alignLogo() {
     const target = brand.getBoundingClientRect();
@@ -18,6 +47,7 @@
 
   function finish() {
     clearTimeout(fallback);
+    sound.pause();
     root.classList.remove("intro-open");
     if (dialog.open) dialog.close();
     if (location.hash === "#intro") {
@@ -30,6 +60,8 @@
     root.classList.add("intro-open");
     dialog.showModal();
     alignLogo();
+    startedAt = performance.now();
+    playSound();
     fallback = setTimeout(finish, reduced.matches ? 4000 : 5000);
   }
 
@@ -37,7 +69,7 @@
   if (typeof dialog.showModal !== "function") return;
   replay.hidden = false;
   replay.addEventListener("click", play);
-  dialog.addEventListener("click", finish);
+  dialog.querySelector(".intro-stage").addEventListener("click", finish);
   dialog.addEventListener("cancel", finish);
   logo.addEventListener("error", finish);
   logo.addEventListener("animationend", event => {
@@ -45,6 +77,9 @@
   });
   window.addEventListener("resize", () => { if (dialog.open) alignLogo(); });
   window.addEventListener("pagehide", finish);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && dialog.open) finish();
+  });
   window.addEventListener("hashchange", () => {
     if (location.hash === "#intro" && !reduced.matches) play();
     else if (dialog.open) finish();

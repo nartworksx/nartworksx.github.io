@@ -22,7 +22,7 @@
   background:transparent;
 }
 #editor-intro::backdrop { background:transparent; }
-#editor-intro button {
+#editor-intro .intro-stage {
   display:grid;
   place-items:center;
   width:100%;
@@ -34,7 +34,7 @@
   cursor:pointer;
   -webkit-tap-highlight-color:transparent;
 }
-#editor-intro button::before {
+#editor-intro .intro-stage::before {
   content:"";
   position:absolute;
   inset:0;
@@ -50,7 +50,7 @@
 .intro-mark img {
   width:100%;
   height:auto;
-  animation:logo-arrival var(--duration) both, logo-focus var(--duration) both;
+  animation:logo-arrival var(--duration) both, logo-focus var(--duration) both, ink-fill var(--duration) both;
 }
 /* The amber light is confined to the transparent artwork's opaque pixels. */
 @supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
@@ -65,17 +65,60 @@
   }
 }
 @keyframes light-pass {
-  0%, 14% { opacity:0; background-position:100% 50%; }
-  26% { opacity:.65; }
-  46% { opacity:.55; }
-  58%, 100% { opacity:0; background-position:0% 50%; }
+  0%, 38% { opacity:0; background-position:100% 50%; }
+  46% { opacity:.84; }
+  53% { opacity:.52; }
+  61%, 100% { opacity:0; background-position:0% 50%; }
+}
+.ink-lines {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  fill:none;
+  stroke:#ffb47d;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  animation:trace-out var(--duration) both;
+}
+.ink-lines path {
+  stroke-dasharray:1;
+  animation:trace 1s cubic-bezier(.32,.04,.28,1) var(--start) both;
+}
+@keyframes trace {
+  from { stroke-dashoffset:1; opacity:0; }
+  12% { opacity:1; }
+  to { stroke-dashoffset:0; opacity:1; }
+}
+@keyframes trace-out {
+  0% { transform:scale(.93); }
+  30% { transform:scale(1); }
+  40% { opacity:1; }
+  49%, 100% { opacity:0; }
+}
+@keyframes ink-fill {
+  0%, 23% { clip-path:circle(0% at 50% 50%); }
+  48%, 100% { clip-path:circle(52% at 50% 50%); }
 }
 @keyframes logo-focus {
-  0% { filter:blur(7px) brightness(.54); }
-  28% { filter:blur(0) brightness(.86); }
-  52%, 76% { filter:blur(0) brightness(1); }
-  94%, 100% { filter:blur(0) brightness(var(--ink-level, 0)); }
+  0%, 29% { filter:brightness(.5); }
+  48% { filter:brightness(1) drop-shadow(0 0 8px #ff874d80); }
+  56%, 76% { filter:brightness(1); }
+  94%, 100% { filter:brightness(var(--ink-level, 0)); }
 }
+#editor-intro .intro-audio {
+  position:absolute;
+  right:max(18px,env(safe-area-inset-right));
+  bottom:max(18px,env(safe-area-inset-bottom));
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:1px solid #fff4;
+  background:#1119;
+  color:white;
+}
+.intro-audio:not(.audible) .waves, .intro-audio.audible .cross { display:none; }
 @keyframes unveil {
   0%, 72% { opacity:1; animation-timing-function:cubic-bezier(.46,0,.28,1); }
   99%, 100% { opacity:0; }
@@ -90,16 +133,8 @@
   99%, 100% { transform:translateY(var(--dest-y)); }
 }
 @keyframes logo-arrival {
-  0% {
-    opacity:0;
-    transform:scale(.82);
-    animation-timing-function:cubic-bezier(.2,.58,.35,.9);
-  }
-  32% {
-    opacity:1;
-    transform:scale(.985);
-    animation-timing-function:cubic-bezier(.3,.43,.66,1);
-  }
+  0%, 46% { transform:scale(1); }
+  49% { transform:scale(1.044); }
   55% {
     transform:scale(1.025);
     animation-timing-function:cubic-bezier(.52,0,.23,1);
@@ -107,7 +142,8 @@
   99%, 100% { opacity:1; transform:scale(var(--dest-scale)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #editor-intro img, .intro-mark, #editor-intro button::before { animation:none; }
+  #editor-intro img, .intro-mark, #editor-intro .intro-stage::before { animation:none; }
+  .ink-lines { display:none; }
   .intro-mark::after { content:none; }
   .intro-open .brand img { visibility:visible; }
 }
