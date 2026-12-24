@@ -14,7 +14,7 @@ function mount() {
   const template = document.createElement("template");
   template.innerHTML = `
     <button type="button" class="intro-replay" id="intro-replay" hidden>
-      <span class="intro-replay-icon" aria-hidden="true">▶</span> Play intro
+      <span class="intro-replay-icon" aria-hidden="true">▶</span> Watch intro <small>00:08</small>
     </button>
     <dialog class="cut-dialog" id="editor-intro" aria-labelledby="cut-title" aria-describedby="cut-description">
       <h2 id="cut-title" class="sr-only">The Editor’s Cut by Muhammad Muhaimin</h2>
@@ -59,15 +59,9 @@ function installIntro(film, dialog, replay, canvas) {
   const timecode = document.getElementById("cut-timecode");
   const progress = document.getElementById("cut-progress");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const seenKey = "nartworks.editors-cut.v1";
   let audio, animation = 0, origin = 0, lastFrame = -1, audioRequest = 0;
-  let mediaClock = false, soundPending = false, requestedAt = 0, shownThisPage = false;
+  let mediaClock = false, soundPending = false, requestedAt = 0;
   let lastMediaTime = 0, mediaAdvancedAt = 0;
-
-  function hasSeen() {
-    try { return shownThisPage || sessionStorage.getItem(seenKey) === "1"; }
-    catch { return shownThisPage; }
-  }
 
   function updateSoundLabel(label, audible = false) {
     soundText.textContent = label;
@@ -175,8 +169,6 @@ function installIntro(film, dialog, replay, canvas) {
     }
     film.prepare();
     dialog.showModal();
-    shownThisPage = true;
-    try { sessionStorage.setItem(seenKey,"1"); } catch { /* Storage is optional. */ }
     document.documentElement.classList.add("cut-open");
     film.resize();
     lastFrame = -1;
@@ -190,7 +182,7 @@ function installIntro(film, dialog, replay, canvas) {
 
   function maybeOpen() {
     if (reducedMotion.matches || document.hidden) return;
-    if (location.hash === "#intro" || (!location.hash && !hasSeen())) openIntro(false);
+    if (location.hash === "#intro") openIntro(false);
   }
 
   soundButton.addEventListener("click", () => {

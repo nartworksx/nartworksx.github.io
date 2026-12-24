@@ -353,6 +353,7 @@ function renderProjects(filter = "all") {
     });
   });
 
+  updateGrid(false);
   observeReveals(grid);
 }
 
@@ -452,8 +453,19 @@ function observeReveals(root = document) {
 }
 
 document.documentElement.classList.add("motion-ready");
-const selectedProjectTotal = document.querySelector(".hero-stats > div:nth-child(2) > strong");
-if (selectedProjectTotal) selectedProjectTotal.textContent = String(projects.length);
+const expand = document.querySelector(".expand");
+function updateGrid(expanded) {
+  expand.hidden = grid.children.length <= 6;
+  expand.textContent = expanded ? "Show fewer projects −" : "View all " + grid.children.length + " projects +";
+  expand.setAttribute("aria-expanded", String(expanded));
+  grid.classList.toggle("compact", !expanded);
+}
+expand.addEventListener("click", () => {
+  const opening = grid.classList.contains("compact");
+  updateGrid(opening);
+  if (opening) grid.children[6].querySelector("button").focus({preventScroll:true});
+  else document.querySelector("#work").scrollIntoView();
+});
 renderProjects();
 observeReveals();
 
@@ -464,3 +476,29 @@ updateHeader();
 document.querySelector("#current-year").textContent = new Date().getFullYear();
 
 import("./intro.js").catch(error => console.warn("Could not load portfolio intro.", error));
+const stills = [...document.querySelectorAll(".stills button")];
+const frames = document.querySelectorAll(".frames img");
+function selectScene(index) {
+  stills.forEach((button, i) => {
+    button.setAttribute("aria-pressed", String(i === index));
+    frames[i].classList.toggle("current", i === index);
+  });
+  document.querySelector(".take b").textContent = String(index + 1).padStart(2, "0");
+  document.querySelector(".take span").textContent = stills[index].ariaLabel;
+}
+stills.forEach((button, index) => {
+  button.addEventListener("click", () => selectScene(index));
+  button.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    const next = (index + (event.key === "ArrowLeft" ? -1 : 1) + stills.length) % stills.length;
+    stills[next].focus();
+    selectScene(next);
+  });
+});
+const navLinks = [...siteNav.querySelectorAll("a")];
+function trackSection() {
+  const current = navLinks.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight * .4).pop();
+  navLinks.forEach(a => a === current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+}
+window.addEventListener("scroll", trackSection, { passive: true });
+trackSection();

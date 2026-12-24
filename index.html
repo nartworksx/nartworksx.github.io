@@ -39,10 +39,10 @@
       }
     </script>
   </head>
-  <body>
+  <body id="top">
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <header class="site-header" id="top">
+    <header class="site-header">
       <a class="brand" href="#top" aria-label="Muhammad Muhaimin, home">
         <img src="assets/images/nartworks-logo.png" alt="" width="54" height="54" />
         <span>NARTWORKS</span>
@@ -54,51 +54,52 @@
       </button>
 
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="#top">Home</a>
         <a href="#about">About</a>
-        <a href="#services">What I do</a>
-        <a href="#work">Projects</a>
-        <a class="nav-cta" href="#contact">Let’s talk</a>
+        <a href="#services">Services</a>
+        <a href="#work">Work</a>
+        <a href="#certificates">Certificates</a>
+        <a class="nav-cta" href="#contact">Let’s talk ↗</a>
       </nav>
     </header>
 
     <main id="main-content">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-media" role="img" aria-label="Muhammad Muhaimin operating a cinema camera on set"></div>
-        <div class="hero-grain" aria-hidden="true"></div>
+        <div class="frames" aria-hidden="true">
+          <img class="current" src="assets/images/hero-on-set.jpg" alt="" fetchpriority="high">
+          <img src="assets/images/role-video-editor.jpg" alt="">
+          <img src="assets/images/role-audioman.jpg" alt="">
+          <img src="assets/images/role-technical-crew.jpg" alt="">
+        </div>
         <div class="hero-content shell">
-          <p class="eyebrow reveal">Film · Commercial · Social · AI Content</p>
-          <h1 id="hero-title" class="reveal">
-            Muhammad
-            <span>Muhaimin</span>
-          </h1>
-          <p class="hero-role reveal">
-            Video editor, videographer<br />
-            <span>&amp; production sound crew.</span>
-          </p>
-          <div class="hero-actions reveal">
-            <a class="button button-primary" href="#work">Explore selected work</a>
-            <a class="button button-quiet" href="mailto:nartworksx@gmail.com">Email me</a>
+          <p class="eyebrow">Video editor &amp; filmmaker</p>
+          <h1 id="hero-title">Muhammad <span>Muhaimin</span></h1>
+          <p class="hero-role">I cut trailers and dramas, shoot on location <br>and record production sound in Malaysia.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#work">View my work <span aria-hidden="true">↓</span></a>
           </div>
         </div>
-
-        <div class="hero-stats shell" aria-label="Portfolio highlights">
-          <div><strong>5</strong><span>Years of experience</span></div>
-          <div><strong>26</strong><span>Selected projects</span></div>
-          <div><strong>03</strong><span>Production disciplines</span></div>
+        <div class="slate shell">
+          <div class="take" aria-live="polite"><b>01</b> / 04 <span>On set</span></div>
+          <div class="stills" role="group" aria-label="Behind the scenes">
+            <button aria-pressed="true" aria-label="On set"><img src="assets/images/hero-on-set.jpg" alt=""></button>
+            <button aria-pressed="false" aria-label="In the edit suite"><img src="assets/images/role-video-editor.jpg" alt=""></button>
+            <button aria-pressed="false" aria-label="Location sound"><img src="assets/images/role-audioman.jpg" alt=""></button>
+            <button aria-pressed="false" aria-label="Camera crew"><img src="assets/images/role-technical-crew.jpg" alt=""></button>
+          </div>
         </div>
-
-        <a class="scroll-cue" href="#about" aria-label="Scroll to about section">
-          <span>Scroll</span><i aria-hidden="true"></i>
-        </a>
       </section>
 
       <section class="about section shell" id="about" aria-labelledby="about-title">
         <div class="section-kicker reveal"><span>01</span> About</div>
         <div class="about-grid">
-          <h2 id="about-title" class="display-title reveal">
-            Stories become<br />
-            <em>memorable</em> in the cut.
-          </h2>
+          <div class="reveal">
+            <h2 id="about-title" class="display-title">Behind the <em>edit.</em></h2>
+            <a class="teaser" href="https://drive.google.com/file/d/1joxzhTJPKgUrca-c-mEkaIX3ZawwJKl7/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
+              <img src="assets/images/ceraikan-aku-sekali-lagi.webp" alt="Ceraikan Aku Sekali Lagi" loading="lazy">
+              <span>▶ &nbsp; Watch teaser ↗</span>
+            </a>
+          </div>
           <div class="about-copy reveal">
             <p class="lead">
               I’m a video editor with nearly five years of freelance and in-house experience,
@@ -116,6 +117,10 @@
               <li>AI-assisted workflows</li>
               <li>Location sound</li>
             </ul>
+            <div class="resume-links">
+              <a class="button button-primary" href="assets/Muhammad-Muhaimin-Resume.pdf" download>Download resume ↓</a>
+              <a href="assets/Muhammad-Muhaimin-Resume.pdf" target="_blank" rel="noopener">View PDF ↗</a>
+            </div>
           </div>
         </div>
       </section>
@@ -124,7 +129,7 @@
         <div class="shell">
           <div class="section-kicker reveal"><span>02</span> What I do</div>
           <div class="section-heading-row reveal">
-            <h2 id="services-title" class="display-title">One storyteller.<br />Three disciplines.</h2>
+            <h2 id="services-title" class="display-title">What I <em>do.</em></h2>
             <p>End-to-end creative and technical support, from set to final delivery.</p>
           </div>
 
@@ -172,9 +177,9 @@
       </section>
 
       <section class="projects section shell" id="work" aria-labelledby="projects-title">
-        <div class="section-kicker reveal"><span>03</span> Selected work</div>
+        <div class="section-kicker reveal"><span>03</span> Project archive</div>
         <div class="section-heading-row reveal">
-          <h2 id="projects-title" class="display-title">Projects with<br /><em>range.</em></h2>
+          <h2 id="projects-title" class="display-title">Selected <em>work.</em></h2>
           <p>
             Film sets, broadcast drama, short-form promotions and AI productions. Select a card
             for credits and scope.
@@ -188,17 +193,38 @@
             <button type="button" class="filter" data-filter="ai" aria-pressed="false">AI content</button>
             <button type="button" class="filter" data-filter="content" aria-pressed="false">Drama &amp; content</button>
           </div>
-          <p class="project-total" aria-live="polite"><span id="project-count">26</span> projects</p>
+          <p class="project-total" aria-live="polite"><span id="project-count">28</span> projects</p>
         </div>
 
         <div class="project-grid" id="project-grid"></div>
+        <button class="button expand" aria-controls="project-grid" aria-expanded="false">View all projects</button>
+      </section>
+
+      <section class="section shell" id="certificates" aria-labelledby="cert-title">
+        <div class="section-kicker reveal"><span>04</span> Training</div>
+        <div class="section-heading-row reveal">
+          <h2 id="cert-title" class="display-title">AI <em>certificates.</em></h2>
+          <p>Ministry of Digital, Malaysia<br>Completed <time datetime="2026-10-16">16 October 2026</time></p>
+        </div>
+        <div class="cert-grid">
+          <a class="certificate reveal" href="assets/certificates/agentic-ai-for-all.pdf" target="_blank" rel="noopener">
+            <img src="assets/certificates/agentic-ai-for-all.webp" alt="" loading="lazy">
+            <h3>Agentic AI for All</h3>
+            <span>View PDF ↗</span>
+          </a>
+          <a class="certificate reveal" href="assets/certificates/ai-nation-2030.pdf" target="_blank" rel="noopener">
+            <img src="assets/certificates/ai-nation-2030.webp" alt="" loading="lazy">
+            <h3>AI Nation 2030: The MADANI Approach</h3>
+            <span>View PDF ↗</span>
+          </a>
+        </div>
       </section>
 
       <section class="contact section" id="contact" aria-labelledby="contact-title">
         <div class="contact-glow" aria-hidden="true"></div>
         <div class="shell contact-grid">
           <div>
-            <div class="section-kicker reveal"><span>04</span> Get in touch</div>
+            <div class="section-kicker reveal"><span>05</span> Get in touch</div>
             <h2 id="contact-title" class="contact-title reveal">
               Have a story<br />to <em>finish?</em>
             </h2>
@@ -210,6 +236,7 @@
             </p>
             <a class="contact-email" href="mailto:nartworksx@gmail.com">nartworksx@gmail.com</a>
             <div class="contact-links">
+              <a href="assets/Muhammad-Muhaimin-Resume.pdf" download>Download resume ↓</a>
               <a href="https://wa.me/60168582124" target="_blank" rel="noopener noreferrer">WhatsApp</a>
               <a href="https://www.instagram.com/nartworksx/" target="_blank" rel="noopener noreferrer">Instagram</a>
               <a href="https://www.facebook.com/mhymnnnn98" target="_blank" rel="noopener noreferrer">Facebook</a>
