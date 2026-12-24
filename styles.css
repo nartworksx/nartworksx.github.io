@@ -1508,10 +1508,10 @@ button {
   object-fit:contain;
   object-position:50% 36%;
   opacity:0;
-  transition:opacity .28s;
+  transition:opacity .09s;
 }
 .previewing .clip-preview { opacity:1; }
-.project-card.previewing > :is(.project-image,.landscape-artwork) { filter:blur(14px) brightness(.38); }
+.project-card.previewing > :is(.project-image,.landscape-artwork) { filter:blur(7px) brightness(.38); transition:none; }
 .filmstrip .clip-preview { object-fit:cover; object-position:center; }
 .listing .clip-preview { inset:50% auto auto 0; transform:translateY(-50%); width:102px; height:76px; object-fit:cover; }
 @media(max-width:720px) {

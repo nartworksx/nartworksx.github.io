@@ -531,86 +531,135 @@ function trackSection() {
 window.addEventListener("scroll", trackSection, { passive: true });
 trackSection();
 
-// Reuse one silent player across the project grid, list and filmstrip.
+// Play one silent preview while the nearest clips load in the background.
 function installPreviews() {
   const toggle = document.querySelector(".preview-toggle");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const player = document.createElement("video");
-  player.className = "clip-preview";
-  player.defaultMuted = player.muted = player.playsInline = true;
-  player.setAttribute("aria-hidden", "true");
-  player.disablePictureInPicture = true;
   const selector = ".project-card, .filmstrip button";
-  let active, hovered, focused, timer;
+  const nearby = new Set();
+  const players = new Map();
+  let active, hovered, focused, frame;
   let enabled = !reduced.matches && !navigator.connection?.saveData;
-  const visible = new Set();
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.isIntersecting && entry.intersectionRatio >= .35) visible.add(entry.target);
-      else visible.delete(entry.target);
-    }
-    schedule();
-  }, { threshold: [0, .35, .65, 1] });
+
+  // Keep a small window of decoded media instead of loading the whole gallery.
+  function prepare(card) {
+    if (players.has(card)) return players.get(card);
+    const player = document.createElement("video");
+    player.className = "clip-preview";
+    player.defaultMuted = player.muted = player.playsInline = true;
+    player.preload = "auto";
+    player.setAttribute("aria-hidden", "true");
+    player.disablePictureInPicture = true;
+    player.addEventListener("playing", () => {
+      if (active === card && player.parentElement === card) card.classList.add("previewing");
+    });
+    player.addEventListener("ended", () => {
+      if (active === card) choose(true);
+    });
+    player.addEventListener("error", () => {
+      if (players.get(card) === player && active === card) stop();
+    });
+    const poster = projects[Number(card.dataset.index)].image;
+    player.src = poster.replace("images/", "previews/").replace(/\.[^.]+$/, ".mp4");
+    players.set(card, player);
+    return player;
+  }
 
   function stop() {
     if (!active) return;
+    const player = players.get(active);
     active.classList.remove("previewing");
     active = null;
     player.pause();
     player.remove();
-    player.removeAttribute("src");
-    player.load();
   }
-  function start(card) {
-    if (card === active) return;
-    stop();
-    if (!card) return;
+
+  function retain(cards) {
+    for (const [card, player] of players) {
+      if (cards.includes(card)) continue;
+      players.delete(card);
+      player.removeAttribute("src");
+      player.load();
+    }
+    for (const card of cards) prepare(card);
+  }
+
+  function start(card, loop) {
+    if (active !== card) stop();
+    const player = prepare(card);
+    player.loop = loop;
+    if (active === card && !player.ended) return;
     active = card;
-    const poster = projects[Number(card.dataset.index)].image;
-    player.src = poster.replace("images/", "previews/").replace(/\.[^.]+$/, ".mp4");
-    card.append(player);
+    if (player.parentElement !== card) card.append(player);
     player.play().catch(error => {
-      if (active === card && error.name !== "AbortError") stop();
+      if (active === card && players.get(card) === player && error.name !== "AbortError") stop();
     });
   }
-  player.addEventListener("playing", () => active?.classList.add("previewing"));
-  player.addEventListener("error", stop);
 
   function choose(advance = false) {
-    if (!enabled || document.hidden || document.querySelector("dialog[open], .site-nav.is-open")) return stop();
-    const explicit = hovered || focused;
-    const bounds = explicit?.getBoundingClientRect();
-    if (bounds && bounds.bottom > header.offsetHeight && bounds.top < innerHeight &&
-        bounds.right > 0 && bounds.left < innerWidth) {
-      player.loop = true;
-      return start(explicit);
-    }
-    // On a shared row, rotate between visible projects once per clip.
-    player.loop = false;
-    const candidates = [...visible].filter(el => el.isConnected && el.getClientRects().length)
-      .map(el => {
-        const r = el.getBoundingClientRect();
-        return { el, y: Math.abs(r.top + r.height/2 - innerHeight/2), x: Math.abs(r.left + r.width/2 - innerWidth/2) };
-      }).sort((a,b) => a.y-b.y || a.x-b.x);
-    if (!candidates.length) return stop();
-    const row = candidates.filter(c => c.y <= candidates[0].y + 2).map(c => c.el);
-    const current = row.indexOf(active);
-    if (advance && row.length === 1 && current === 0) {
-      player.play().catch(stop);
+    if (!enabled || document.hidden || document.querySelector("dialog[open], .site-nav.is-open")) {
+      stop();
+      retain([]);
       return;
     }
-    start(current < 0 ? row[0] : row[(current + Number(advance)) % row.length]);
+
+    const top = header.offsetHeight;
+    const mid = (innerHeight + top) / 2;
+    const explicit = hovered || focused;
+    const candidates = [];
+    const pool = new Set(nearby);
+    if (explicit) pool.add(explicit);
+    for (const el of pool) {
+      const r = el.getBoundingClientRect();
+      if (!r.height || r.right <= 0 || r.left >= innerWidth) continue;
+      const height = Math.min(innerHeight, r.bottom) - Math.max(top, r.top);
+      const width = Math.min(innerWidth, r.right) - Math.max(0, r.left);
+      candidates.push({
+        el, y: Math.abs(r.top + r.height / 2 - mid),
+        x: Math.abs(r.left + r.width / 2 - innerWidth / 2),
+        visible: height > 0 && (el === explicit || height * width >= .35 * r.height * r.width)
+      });
+    }
+    candidates.sort((a,b) => a.y - b.y || a.x - b.x);
+    const visible = candidates.filter(c => c.visible);
+    const row = visible.filter(c => c.y <= visible[0].y + 2).map(c => c.el);
+    const current = row.indexOf(active);
+    const picked = visible.find(c => c.el === explicit)?.el;
+    const next = picked || (current < 0 ? row[0] : row[(current + Number(advance)) % row.length]);
+    if (next) start(next, !!picked || row.length === 1);
+    else stop();
+
+    // Prioritise the closest neighbours, including the next row just off screen.
+    const keep = next ? [next] : [];
+    const limit = navigator.connection?.saveData ? 1 : next ? 3 : 1;
+    for (const {el} of candidates) {
+      if (keep.length >= limit) break;
+      if (el !== next) keep.push(el);
+    }
+    retain(keep);
   }
-  player.addEventListener("ended", () => choose(true));
+
   function schedule() {
-    clearTimeout(timer);
-    timer = setTimeout(choose, 120);
+    if (frame || !enabled) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      choose();
+    });
   }
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) nearby.add(entry.target);
+      else nearby.delete(entry.target);
+    }
+    schedule();
+  }, {rootMargin: "640px 0px"});
+
   function observeCards() {
     observer.disconnect();
-    visible.clear();
+    nearby.clear();
     hovered = focused = null;
     stop();
+    retain([]);
     document.querySelectorAll(selector).forEach(el => observer.observe(el));
   }
   new MutationObserver(observeCards).observe(grid, { childList:true, attributes:true, attributeFilter:["class"] });
@@ -642,6 +691,7 @@ function installPreviews() {
   toggle.addEventListener("click", () => setEnabled(!enabled));
   reduced.addEventListener("change", () => setEnabled(!reduced.matches));
   document.addEventListener("visibilitychange", () => choose());
+  window.addEventListener("resize", schedule);
   window.addEventListener("scroll", schedule, {passive:true});
   strip.addEventListener("scroll", schedule, {passive:true});
   observeCards();
