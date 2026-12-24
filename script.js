@@ -479,7 +479,6 @@ updateHeader();
 
 document.querySelector("#current-year").textContent = new Date().getFullYear();
 
-import("./intro.js").catch(error => console.warn("Could not load portfolio intro.", error));
 const frames = document.querySelectorAll(".frames img");
 const captions = ["On set", "Edit suite", "Location sound", "Camera crew"];
 let scene = 0;

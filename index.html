@@ -17,7 +17,15 @@
     <meta property="og:image" content="assets/images/hero-on-set.jpg" />
     <title>Muhammad Muhaimin — Film &amp; Video Portfolio</title>
     <link rel="icon" type="image/png" href="assets/images/nartworks-logo.png" />
+    <link rel="preload" href="assets/images/nartworks-logo.png" as="image" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="intro.css" />
+    <script>
+      if ((!location.hash || location.hash === "#intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("intro-pending");
+      }
+    </script>
+    <script src="intro.js" defer></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -40,6 +48,11 @@
     </script>
   </head>
   <body id="top">
+    <dialog id="editor-intro" aria-label="Nartworks Studios">
+      <button type="button" aria-label="Skip intro" autofocus>
+        <img src="assets/images/nartworks-logo.png" width="500" height="500" alt="" fetchpriority="high" />
+      </button>
+    </dialog>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
     <header class="site-header">
@@ -93,6 +106,13 @@
                 </div>
               </div>
             </div>
+              <button type="button" class="intro-replay" id="intro-replay" aria-label="Watch intro, 4 seconds" hidden>
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <defs><path id="seal" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1 -86 0"/></defs>
+                  <text><textPath href="#seal" textLength="268">WATCH INTRO ✦ WATCH INTRO ✦ </textPath></text>
+                </svg>
+                <span aria-hidden="true">▶</span>
+              </button>
             <svg class="spark" viewBox="0 0 90 84" aria-hidden="true">
               <path d="M56 65Q27 49 5 44M65 50L34 9M79 46L77 4" stroke="currentColor" fill="none" stroke-width="7" stroke-linecap="round"/>
             </svg>
@@ -293,6 +313,6 @@
       </div>
     </dialog>
 
-    <script src="script.js" defer></script>
+    <script src="script.js?v=logo4" defer></script>
   </body>
 </html>
