@@ -1179,9 +1179,7 @@ button {
     padding: 32px 24px 38px;
   }
 
-  .project-modal {
-    overflow-y: auto;
-  }
+
 }
 
 @media (max-width: 420px) {
@@ -1324,6 +1322,10 @@ button {
 @media(max-width:720px) {
   :root { --shell:89%; }
   .brand span { display:block; }
+  /* A filtered header would constrain the fixed menu to the header height. */
+  .site-header.is-scrolled { backdrop-filter: none; background: #0a0a0af2; }
+  .site-nav { overflow-y: auto; justify-content: safe center; }
+  .site-nav a { flex-shrink: 0; }
   .site-nav:not(.is-open) { visibility:hidden; }
   .frames img, .frames img:not(:first-child) {
     width:100%; height:67%; object-position:91% 38%; mask-image:none;

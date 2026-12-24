@@ -8,7 +8,7 @@ const projects = [
     imageAlt: "Rose-gold title artwork for Ceraikan Aku Sekali Lagi",
     landscapeArtwork: true,
     roles: ["Edited the series teaser", "Cut episodic highlights for the promotional campaign"],
-    link: "https://drive.google.com/file/d/1joxzhTJPKgUrca-c-mEkaIX3ZawwJKl7/view?usp=drivesdk",
+    link: "https://drive.google.com/file/d/1L7cW5mY8dPAwIEedLo9PcW0_mny5ZAx7/view?usp=drivesdk",
     linkLabel: "Watch Teaser 1"
   },
   {
@@ -380,6 +380,7 @@ function openProject(index) {
     modalLink.hidden = true;
   }
 
+  modal.scrollTop = 0;
   document.body.classList.add("modal-open");
   if (typeof modal.showModal === "function") {
     modal.showModal();
@@ -411,26 +412,21 @@ modal.addEventListener("click", (event) => {
 });
 modal.addEventListener("close", () => document.body.classList.remove("modal-open"));
 
-menuToggle.addEventListener("click", () => {
-  const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-  menuToggle.setAttribute("aria-expanded", String(!isOpen));
-  siteNav.classList.toggle("is-open", !isOpen);
-  document.body.classList.toggle("modal-open", !isOpen);
-});
+function setMenu(open) {
+  menuToggle.setAttribute("aria-expanded", String(open));
+  siteNav.classList.toggle("is-open", open);
+  document.body.classList.toggle("modal-open", open || modal.open);
+}
 
-siteNav.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    siteNav.classList.remove("is-open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    document.body.classList.remove("modal-open");
-  });
+menuToggle.addEventListener("click", () => setMenu(!siteNav.classList.contains("is-open")));
+siteNav.addEventListener("click", event => {
+  if (event.target.closest("a")) setMenu(false);
 });
-
-document.addEventListener("keydown", (event) => {
+window.matchMedia("(max-width: 720px)").addEventListener("change", () => setMenu(false));
+document.addEventListener("keydown", event => {
   if (event.key === "Escape" && siteNav.classList.contains("is-open")) {
-    siteNav.classList.remove("is-open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    document.body.classList.remove("modal-open");
+    setMenu(false);
+    menuToggle.focus();
   }
 });
 
