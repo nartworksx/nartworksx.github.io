@@ -7,7 +7,7 @@
       name="description"
       content="Muhammad Muhaimin — video editor, videographer, production sound and film technical crew based in Selangor, Malaysia."
     />
-    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="theme-color" content="#fa643f" />
     <meta property="og:title" content="Muhammad Muhaimin — Film & Video Portfolio" />
     <meta
       property="og:description"
@@ -65,29 +65,40 @@
 
     <main id="main-content">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="frames" aria-hidden="true">
-          <img class="current" src="assets/images/hero-on-set.jpg" alt="" fetchpriority="high">
-          <img src="assets/images/role-video-editor.jpg" alt="">
-          <img src="assets/images/role-audioman.jpg" alt="">
-          <img src="assets/images/role-technical-crew.jpg" alt="">
-        </div>
-        <div class="hero-content shell">
-          <p class="eyebrow">Video editor &amp; filmmaker</p>
-          <h1 id="hero-title">Muhammad <span>Muhaimin</span></h1>
-          <p class="hero-role">I cut trailers and dramas, shoot on location <br>and record production sound in Malaysia.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#work">View my work <span aria-hidden="true">↓</span></a>
+        <div class="poster shell">
+          <div class="billing">
+            <p class="eyebrow">Video editor &amp; filmmaker</p>
+            <h1 id="hero-title">Muhammad <span>Muhaimin<svg viewBox="0 0 460 28" aria-hidden="true">
+              <path d="M2 21Q138 -1 452 3L456 9Q279 9 91 20L337 13Q348 15 327 17L65 27L70 23L4 27Z"/>
+            </svg></span></h1>
+            <p class="hero-role">I cut trailers and dramas, shoot on location and record production sound in Malaysia.</p>
+            <div class="hero-actions">
+              <a class="button" href="#work">View my work <span aria-hidden="true">↓</span></a>
+              <a class="paper-link" href="assets/Muhammad-Muhaimin-Resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
+            </div>
+          </div>
+          <div class="photo-stack">
+            <div class="print">
+              <div class="frames" aria-hidden="true">
+                <img class="current" src="assets/images/hero-on-set.jpg" alt="" fetchpriority="high">
+                <img src="assets/images/role-video-editor.jpg" alt="">
+                <img src="assets/images/role-audioman.jpg" alt="">
+                <img src="assets/images/role-technical-crew.jpg" alt="">
+              </div>
+              <div class="slate">
+                <div class="take" aria-live="polite"><b>01</b> / 04 <span>On set</span></div>
+                <div class="stills" role="group" aria-label="Behind the scenes">
+                  <button aria-label="Previous photo">←</button>
+                  <button aria-label="Next photo">→</button>
+                </div>
+              </div>
+            </div>
+            <svg class="spark" viewBox="0 0 90 84" aria-hidden="true">
+              <path d="M56 65Q27 49 5 44M65 50L34 9M79 46L77 4" stroke="currentColor" fill="none" stroke-width="7" stroke-linecap="round"/>
+            </svg>
           </div>
         </div>
-        <div class="slate shell">
-          <div class="take" aria-live="polite"><b>01</b> / 04 <span>On set</span></div>
-          <div class="stills" role="group" aria-label="Behind the scenes">
-            <button aria-pressed="true" aria-label="On set"><img src="assets/images/hero-on-set.jpg" alt=""></button>
-            <button aria-pressed="false" aria-label="In the edit suite"><img src="assets/images/role-video-editor.jpg" alt=""></button>
-            <button aria-pressed="false" aria-label="Location sound"><img src="assets/images/role-audioman.jpg" alt=""></button>
-            <button aria-pressed="false" aria-label="Camera crew"><img src="assets/images/role-technical-crew.jpg" alt=""></button>
-          </div>
-        </div>
+        <div class="filmstrip" role="group" aria-label="Featured projects"></div>
       </section>
 
       <section class="about section shell" id="about" aria-labelledby="about-title">
@@ -111,11 +122,14 @@
               I also build AI-assisted production workflows covering scripts, storyboards, visual
               assets, video generation and the final edit.
             </p>
-            <ul class="tool-list" aria-label="Primary tools">
-              <li>Adobe Premiere Pro</li>
-              <li>DaVinci Resolve</li>
-              <li>AI-assisted workflows</li>
-              <li>Location sound</li>
+            <ul class="tool-list" aria-label="Editing and design software">
+              <li><img width="36" height="36" src="assets/icons/premiere.png" alt="Adobe Premiere Pro"></li>
+              <li><img width="36" height="36" src="assets/icons/resolve.png" alt="DaVinci Resolve"></li>
+              <li><svg width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="Adobe After Effects">
+                <rect width="36" height="36" rx="8" fill="#00005b"/>
+                <path fill="#99f" fill-rule="evenodd" d="M4 25 9 10h4l5 15h-3.5l-1-3.5h-5L7.4 25Zm5.2-6.3h3.5L11 12.8Zm20.7 1.6h-7.8q.4 3.6 7.2 1.6v2.6q-10.5 3.4-10.5-5 0-6 5.8-6 6 0 5.3 6.8Zm-7.8-2.2h4.7q-.2-2.2-2.2-2.2-2.1 0-2.5 2.2Z"/>
+              </svg></li>
+              <li><img width="36" height="36" src="assets/icons/canva.png" alt="Canva"></li>
             </ul>
             <div class="resume-links">
               <a class="button button-primary" href="assets/Muhammad-Muhaimin-Resume.pdf" download>Download resume ↓</a>
@@ -193,6 +207,8 @@
             <button type="button" class="filter" data-filter="ai" aria-pressed="false">AI content</button>
             <button type="button" class="filter" data-filter="content" aria-pressed="false">Drama &amp; content</button>
           </div>
+          <button class="filter preview-toggle" type="button" aria-pressed="true">Autoplay</button>
+          <button class="filter view-mode" type="button" aria-pressed="false" aria-controls="project-grid">☰ &nbsp; List view</button>
           <p class="project-total" aria-live="polite"><span id="project-count">28</span> projects</p>
         </div>
 

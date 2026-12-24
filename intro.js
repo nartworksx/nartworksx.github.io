@@ -1,7 +1,7 @@
 import { createEditorFilm, duration } from "./intro-film.js";
 
 // Mount only after the stylesheet is available, keeping the portfolio usable on a failed fetch.
-const heroActions = document.querySelector(".hero-actions");
+const heroActions = document.querySelector(".photo-stack");
 if (heroActions && typeof HTMLDialogElement !== "undefined" && HTMLDialogElement.prototype.showModal) {
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
@@ -13,8 +13,12 @@ if (heroActions && typeof HTMLDialogElement !== "undefined" && HTMLDialogElement
 function mount() {
   const template = document.createElement("template");
   template.innerHTML = `
-    <button type="button" class="intro-replay" id="intro-replay" hidden>
-      <span class="intro-replay-icon" aria-hidden="true">▶</span> Watch intro <small>00:08</small>
+    <button type="button" class="intro-replay" id="intro-replay" aria-label="Watch intro, 8 seconds" hidden>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <defs><path id="seal" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1 -86 0"/></defs>
+        <text><textPath href="#seal" textLength="268">WATCH INTRO ✦ WATCH INTRO ✦ </textPath></text>
+      </svg>
+      <span aria-hidden="true">▶</span>
     </button>
     <dialog class="cut-dialog" id="editor-intro" aria-labelledby="cut-title" aria-describedby="cut-description">
       <h2 id="cut-title" class="sr-only">The Editor’s Cut by Muhammad Muhaimin</h2>

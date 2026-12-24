@@ -1,31 +1,5 @@
-.intro-replay {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  border: 0;
-  padding: 10px 12px;
-  background: transparent;
-  color: var(--text);
-  font-family: inherit;
-  font-size: .78rem;
-  font-weight: 650;
-  line-height: 1.2;
-  cursor: pointer;
-}
+.intro-replay { display: grid; place-items: center; border: 0; cursor: pointer; }
 .intro-replay[hidden] { display: none; }
-.intro-replay-icon {
-  display: grid;
-  width: 25px;
-  height: 25px;
-  place-items: center;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  padding-left: 2px;
-  color: var(--accent);
-  font-size: 9px;
-}
-.intro-replay:hover { color: var(--accent); }
 html.cut-open, html.cut-open body { overflow: hidden; }
 .cut-dialog {
   --cut-accent: #ff6b48;
@@ -115,10 +89,6 @@ html.cut-open, html.cut-open body { overflow: hidden; }
 .cut-skip { padding: 0 3px 0 14px; border: 0; color: var(--cut-paper); background: transparent; }
 .cut-skip:hover { color: var(--cut-accent); }
 .cut-dialog button:focus-visible, .intro-replay:focus-visible { outline: 2px solid #ff825d; outline-offset: 3px; }
-@media (max-width: 420px) {
-  .hero-actions:has(.intro-replay:not([hidden])) .button-quiet { width: auto; }
-  .hero-actions .intro-replay { padding-inline: 6px; }
-}
 @media (max-height: 440px) {
   .cut-transport-head { min-height: 32px; }
   .cut-transport-foot { padding-bottom: max(3px, env(safe-area-inset-bottom, 0px)); }

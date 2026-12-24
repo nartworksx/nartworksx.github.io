@@ -292,7 +292,7 @@ const projects = [
 ];
 
 const grid = document.querySelector("#project-grid");
-const filters = [...document.querySelectorAll(".filter")];
+const filters = [...document.querySelectorAll("[data-filter]")];
 const projectCount = document.querySelector("#project-count");
 const modal = document.querySelector("#project-modal");
 const modalVisual = document.querySelector("#modal-visual");
@@ -449,9 +449,17 @@ function observeReveals(root = document) {
 }
 
 document.documentElement.classList.add("motion-ready");
+const viewMode = document.querySelector(".view-mode");
+viewMode.addEventListener("click", () => {
+  const listing = grid.classList.toggle("listing");
+  viewMode.setAttribute("aria-pressed", String(listing));
+  updateGrid(listing);
+});
 const expand = document.querySelector(".expand");
 function updateGrid(expanded) {
-  expand.hidden = grid.children.length <= 6;
+  const listing = grid.classList.contains("listing");
+  expand.hidden = listing || grid.children.length <= 6;
+  expanded = listing || expanded;
   expand.textContent = expanded ? "Show fewer projects −" : "View all " + grid.children.length + " projects +";
   expand.setAttribute("aria-expanded", String(expanded));
   grid.classList.toggle("compact", !expanded);
@@ -472,24 +480,48 @@ updateHeader();
 document.querySelector("#current-year").textContent = new Date().getFullYear();
 
 import("./intro.js").catch(error => console.warn("Could not load portfolio intro.", error));
-const stills = [...document.querySelectorAll(".stills button")];
 const frames = document.querySelectorAll(".frames img");
-function selectScene(index) {
-  stills.forEach((button, i) => {
-    button.setAttribute("aria-pressed", String(i === index));
-    frames[i].classList.toggle("current", i === index);
-  });
-  document.querySelector(".take b").textContent = String(index + 1).padStart(2, "0");
-  document.querySelector(".take span").textContent = stills[index].ariaLabel;
+const captions = ["On set", "Edit suite", "Location sound", "Camera crew"];
+let scene = 0;
+function stepScene(delta) {
+  frames[scene].classList.remove("current");
+  scene = (scene + delta + frames.length) % frames.length;
+  frames[scene].classList.add("current");
+  document.querySelector(".take b").textContent = String(scene + 1).padStart(2, "0");
+  document.querySelector(".take span").textContent = captions[scene];
 }
-stills.forEach((button, index) => {
-  button.addEventListener("click", () => selectScene(index));
-  button.addEventListener("keydown", event => {
-    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-    const next = (index + (event.key === "ArrowLeft" ? -1 : 1) + stills.length) % stills.length;
-    stills[next].focus();
-    selectScene(next);
-  });
+document.querySelectorAll(".stills button").forEach((button, index) => {
+  button.addEventListener("click", () => stepScene(index ? 1 : -1));
+});
+const photos = document.querySelector(".frames");
+let touchStart;
+photos.addEventListener("touchstart", e => { touchStart = e.touches[0]; }, {passive:true});
+photos.addEventListener("touchend", e => {
+  if (!touchStart) return;
+  const dx = e.changedTouches[0].clientX - touchStart.clientX;
+  const dy = e.changedTouches[0].clientY - touchStart.clientY;
+  if (Math.abs(dx) > Math.max(40, Math.abs(dy))) stepScene(dx < 0 ? 1 : -1);
+  touchStart = null;
+});
+
+const strip = document.querySelector(".filmstrip");
+for (const index of [2, 1, 8, 0, 14, 4, 19, 11, 3, 16, 27, 5]) {
+  const project = projects[index];
+  if (!project.image) continue;
+  const button = document.createElement("button");
+  button.type = "button";
+  const image = new Image();
+  image.alt = "";
+  image.src = project.image;
+  button.append(image);
+  button.setAttribute("aria-label", "View " + project.title);
+  button.addEventListener("click", () => openProject(index));
+  button.dataset.index = index;
+  strip.append(button);
+}
+strip.addEventListener("keydown", event => {
+  if (event.key === "ArrowRight") event.target.nextElementSibling?.focus();
+  if (event.key === "ArrowLeft") event.target.previousElementSibling?.focus();
 });
 const navLinks = [...siteNav.querySelectorAll("a")];
 function trackSection() {
@@ -498,3 +530,121 @@ function trackSection() {
 }
 window.addEventListener("scroll", trackSection, { passive: true });
 trackSection();
+
+// Reuse one silent player across the project grid, list and filmstrip.
+function installPreviews() {
+  const toggle = document.querySelector(".preview-toggle");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const player = document.createElement("video");
+  player.className = "clip-preview";
+  player.defaultMuted = player.muted = player.playsInline = true;
+  player.setAttribute("aria-hidden", "true");
+  player.disablePictureInPicture = true;
+  const selector = ".project-card, .filmstrip button";
+  let active, hovered, focused, timer;
+  let enabled = !reduced.matches && !navigator.connection?.saveData;
+  const visible = new Set();
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting && entry.intersectionRatio >= .35) visible.add(entry.target);
+      else visible.delete(entry.target);
+    }
+    schedule();
+  }, { threshold: [0, .35, .65, 1] });
+
+  function stop() {
+    if (!active) return;
+    active.classList.remove("previewing");
+    active = null;
+    player.pause();
+    player.remove();
+    player.removeAttribute("src");
+    player.load();
+  }
+  function start(card) {
+    if (card === active) return;
+    stop();
+    if (!card) return;
+    active = card;
+    const poster = projects[Number(card.dataset.index)].image;
+    player.src = poster.replace("images/", "previews/").replace(/\.[^.]+$/, ".mp4");
+    card.append(player);
+    player.play().catch(error => {
+      if (active === card && error.name !== "AbortError") stop();
+    });
+  }
+  player.addEventListener("playing", () => active?.classList.add("previewing"));
+  player.addEventListener("error", stop);
+
+  function choose(advance = false) {
+    if (!enabled || document.hidden || document.querySelector("dialog[open], .site-nav.is-open")) return stop();
+    const explicit = hovered || focused;
+    const bounds = explicit?.getBoundingClientRect();
+    if (bounds && bounds.bottom > header.offsetHeight && bounds.top < innerHeight &&
+        bounds.right > 0 && bounds.left < innerWidth) {
+      player.loop = true;
+      return start(explicit);
+    }
+    // On a shared row, rotate between visible projects once per clip.
+    player.loop = false;
+    const candidates = [...visible].filter(el => el.isConnected && el.getClientRects().length)
+      .map(el => {
+        const r = el.getBoundingClientRect();
+        return { el, y: Math.abs(r.top + r.height/2 - innerHeight/2), x: Math.abs(r.left + r.width/2 - innerWidth/2) };
+      }).sort((a,b) => a.y-b.y || a.x-b.x);
+    if (!candidates.length) return stop();
+    const row = candidates.filter(c => c.y <= candidates[0].y + 2).map(c => c.el);
+    const current = row.indexOf(active);
+    if (advance && row.length === 1 && current === 0) {
+      player.play().catch(stop);
+      return;
+    }
+    start(current < 0 ? row[0] : row[(current + Number(advance)) % row.length]);
+  }
+  player.addEventListener("ended", () => choose(true));
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(choose, 120);
+  }
+  function observeCards() {
+    observer.disconnect();
+    visible.clear();
+    hovered = focused = null;
+    stop();
+    document.querySelectorAll(selector).forEach(el => observer.observe(el));
+  }
+  new MutationObserver(observeCards).observe(grid, { childList:true, attributes:true, attributeFilter:["class"] });
+  new MutationObserver(() => choose()).observe(document.body, {
+    subtree:true, attributes:true, attributeFilter:["open", "aria-expanded"]
+  });
+  for (const area of [strip, grid]) {
+    area.addEventListener("pointerover", event => {
+      if (event.pointerType !== "mouse") return;
+      const card = event.target.closest(selector);
+      if (card && card !== hovered) { hovered = card; choose(); }
+    });
+    area.addEventListener("pointerout", event => {
+      if (hovered && !hovered.contains(event.relatedTarget)) { hovered = null; schedule(); }
+    });
+    area.addEventListener("focusin", event => {
+      if (!event.target.matches(":focus-visible")) return;
+      focused = event.target.closest(selector);
+      choose();
+    });
+    area.addEventListener("focusout", () => { focused = null; schedule(); });
+  }
+  function setEnabled(value) {
+    enabled = value;
+    toggle.setAttribute("aria-pressed", String(enabled));
+    toggle.title = enabled ? "Pause video previews" : "Play video previews";
+    choose();
+  }
+  toggle.addEventListener("click", () => setEnabled(!enabled));
+  reduced.addEventListener("change", () => setEnabled(!reduced.matches));
+  document.addEventListener("visibilitychange", () => choose());
+  window.addEventListener("scroll", schedule, {passive:true});
+  strip.addEventListener("scroll", schedule, {passive:true});
+  observeCards();
+  setEnabled(enabled);
+}
+installPreviews();
