@@ -38,47 +38,76 @@
   content:"";
   position:absolute;
   inset:0;
-  background:var(--bg);
+  background:radial-gradient(ellipse at 50% 48%, #211913, #0b0a09 48%, #040403);
   animation:unveil var(--duration) both;
 }
-#editor-intro img {
+.intro-mark {
+  display:block;
   position:relative;
-  width:clamp(180px, min(56vw, 41svh), 390px);
-  height:auto;
-  animation:logo-arrival var(--duration) both, logo-ink var(--duration) both;
+  width:clamp(180px, min(58vw, 42svh), 390px);
+  animation:drift-x var(--duration) both, drift-y var(--duration) both;
 }
-@keyframes logo-ink {
-  0% { filter:blur(8px); }
-  24%, 71% { filter:blur(0) brightness(1); }
-  76%, 100% { filter:blur(0) brightness(var(--ink-level, 0)); }
+.intro-mark img {
+  width:100%;
+  height:auto;
+  animation:logo-arrival var(--duration) both, logo-focus var(--duration) both;
+}
+/* The amber light is confined to the transparent artwork's opaque pixels. */
+@supports (mask-image: url("")) or (-webkit-mask-image: url("")) {
+  .intro-mark::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(112deg, transparent 39%, #ff884e 47%, #fff3ce 51%, #ffad72 54%, transparent 61%) 100% 50% / 320% 100%;
+    -webkit-mask:url("assets/images/nartworks-logo.png") center / contain no-repeat;
+    mask:url("assets/images/nartworks-logo.png") center / contain no-repeat;
+    animation:light-pass var(--duration) linear both;
+  }
+}
+@keyframes light-pass {
+  0%, 14% { opacity:0; background-position:100% 50%; }
+  26% { opacity:.65; }
+  46% { opacity:.55; }
+  58%, 100% { opacity:0; background-position:0% 50%; }
+}
+@keyframes logo-focus {
+  0% { filter:blur(7px) brightness(.54); }
+  28% { filter:blur(0) brightness(.86); }
+  52%, 76% { filter:blur(0) brightness(1); }
+  94%, 100% { filter:blur(0) brightness(var(--ink-level, 0)); }
 }
 @keyframes unveil {
-  0%, 63% { background:var(--bg); opacity:1; }
-  78% { background:var(--accent); opacity:1; }
-  97%, 100% { background:var(--accent); opacity:0; }
+  0%, 72% { opacity:1; animation-timing-function:cubic-bezier(.46,0,.28,1); }
+  99%, 100% { opacity:0; }
+}
+/* Slightly stagger the two axes to arc into the header without a hard turn. */
+@keyframes drift-x {
+  0%, 56% { translate:0; animation-timing-function:cubic-bezier(.53,0,.22,1); }
+  99%, 100% { translate:var(--dest-x) 0; }
+}
+@keyframes drift-y {
+  0%, 60% { transform:translateY(0); animation-timing-function:cubic-bezier(.48,0,.22,1); }
+  99%, 100% { transform:translateY(var(--dest-y)); }
 }
 @keyframes logo-arrival {
   0% {
     opacity:0;
-    transform:translateY(6%) scale(.78) rotate(-5deg);
-    animation-timing-function:cubic-bezier(.22,.72,.22,1);
+    transform:scale(.82);
+    animation-timing-function:cubic-bezier(.2,.58,.35,.9);
   }
   32% {
     opacity:1;
-    transform:translateY(0) scale(.98) rotate(0);
-    animation-timing-function:ease-in-out;
+    transform:scale(.985);
+    animation-timing-function:cubic-bezier(.3,.43,.66,1);
   }
-  63% {
-    transform:translateY(0) scale(1.045);
-    animation-timing-function:cubic-bezier(.56,0,.24,1);
+  55% {
+    transform:scale(1.025);
+    animation-timing-function:cubic-bezier(.52,0,.23,1);
   }
-  98%, 100% {
-    opacity:1;
-    transform:translate(var(--dest-x),var(--dest-y)) scale(var(--dest-scale));
-  }
+  99%, 100% { opacity:1; transform:scale(var(--dest-scale)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  #editor-intro img { animation:none; }
-  #editor-intro button::before { animation:none; }
+  #editor-intro img, .intro-mark, #editor-intro button::before { animation:none; }
+  .intro-mark::after { content:none; }
   .intro-open .brand img { visibility:visible; }
 }
