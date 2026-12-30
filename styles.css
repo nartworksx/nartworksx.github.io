@@ -329,11 +329,19 @@ button {
   line-height: 1.45;
 }
 
+.tools-heading { display:flex; align-items:center; gap:14px; }
+#tools-motion {
+  width:38px; height:38px; border:1px solid var(--line); border-radius:50%;
+  background:var(--surface); color:var(--text); font:600 14px system-ui; cursor:pointer;
+}
+#tools-motion:hover { color:var(--accent); border-color:currentColor; }
+.tools-wrap { position:relative; margin-top:4px; max-width:704px; }
+.tools-window { overflow:clip; padding:18px 0 12px; }
 .tool-list {
   display: grid;
   grid-template-columns: repeat(11, 36px);
   gap: 14px;
-  margin: 35px 0 0;
+  margin:0;
   padding: 0;
   list-style: none;
 }
@@ -355,7 +363,7 @@ button {
   filter:drop-shadow(0 5px 9px #fa643f55);
 }
 .tool-name {
-  position:absolute; top:var(--label-top); left:calc(50% + var(--shift,0px));
+  position:absolute; top:var(--label-top); left:var(--label-left); z-index:3;
   transform:translate(-50%,5px);
   padding:7px 12px; border:1px solid #fa643f88; border-radius:9px;
   background:#211815; color:var(--text); white-space:nowrap;
@@ -363,7 +371,7 @@ button {
   box-shadow:0 6px 18px #0006; pointer-events:none;
   opacity:0; visibility:hidden; transition:opacity .16s ease,transform .22s var(--ease);
 }
-.is-active .tool-name {
+.tools-wrap .tool-name {
   visibility:visible; opacity:1; transform:translate(-50%,0);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -374,6 +382,19 @@ button {
 @container (max-width: 535px) {
   .tool-list { grid-template-columns:repeat(6,36px); gap:clamp(7px, 4cqw, 18px); }
 }
+.tool-list [aria-hidden="true"] { display:none; }
+@media (prefers-reduced-motion: no-preference) {
+  .tools-window {
+    mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);
+  }
+  .tool-list.looping {
+    display:flex; gap:0; width:max-content;
+    animation:tool-scroll 26s linear infinite;
+  }
+  .tool-list.looping li { display:grid; width:64px; }
+  .tool-list.looping:is(.held,.paused) { animation-play-state:paused; }
+}
+@keyframes tool-scroll { to { transform:translateX(-50%); } }
 
 .services {
   background: #0d0d0d;
@@ -1568,7 +1589,7 @@ button {
 .filmstrip .clip-preview { height:auto; width:100%; aspect-ratio:1.55; }
 .career { align-items:start; }
 .career h3 { font-size:24px; letter-spacing:-.03em; margin:0 0 8px; }
-.career .text-link,.career .tool-list { margin-top:22px; }
+.career .text-link { margin-top:22px; }
 .career p:not(.eyebrow) { color:var(--muted); }
 .career p+h3 { margin-top:32px; }
 .certificate span { color:var(--accent); }

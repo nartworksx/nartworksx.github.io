@@ -18,7 +18,7 @@
     <title>Muhammad Muhaimin — Film &amp; Video Portfolio</title>
     <link rel="icon" type="image/png" href="assets/images/nartworks-logo.png" />
     <link rel="preload" href="assets/images/nartworks-logo.png" as="image" />
-    <link rel="stylesheet" href="styles.css?v=toolmotion" />
+    <link rel="stylesheet" href="styles.css?v=toolloop" />
     <link rel="stylesheet" href="intro.css?v=assemble" />
     <script>
       if ((!location.hash || location.hash === "#intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -286,20 +286,26 @@
             <h3>MetroWealth Sdn Bhd</h3>
             <p>Video Editor &amp; AI Video Editor · Technical Crew</p>
             <p>I edit trailers and episode highlights, storyboard AI sequences and maintain character continuity. On set, I handle video playback and support camera and sound teams.</p>
-            <h3>Software &amp; tools</h3>
-            <ul class="tool-list" aria-label="Software and tools">
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/premiere.png" alt="Adobe Premiere Pro"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/resolve.png" alt="DaVinci Resolve"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/capcut.png" alt="CapCut"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/photoshop.png" alt="Adobe Photoshop"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/canva.png" alt="Canva"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/openart.png" alt="OpenArt"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/chatgpt.png" alt="ChatGPT"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/claude.png" alt="Claude"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/elevenlabs.png" alt="ElevenLabs"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/higgsfield.png" alt="Higgsfield"></button></li>
-              <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/bytedance.png" alt="ByteDance"></button></li>
-            </ul>
+            <h3 class="tools-heading">Software &amp; tools
+              <button type="button" id="tools-motion" aria-label="Pause scrolling icons" hidden>Ⅱ</button>
+            </h3>
+            <div class="tools-wrap">
+              <div class="tools-window">
+                <ul class="tool-list" aria-label="Software and tools">
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/premiere.png" alt="Adobe Premiere Pro"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/resolve.png" alt="DaVinci Resolve"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/capcut.png" alt="CapCut"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/photoshop.png" alt="Adobe Photoshop"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/canva.png" alt="Canva"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/openart.png" alt="OpenArt"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/chatgpt.png" alt="ChatGPT"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/claude.png" alt="Claude"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/elevenlabs.png" alt="ElevenLabs"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/higgsfield.png" alt="Higgsfield"></button></li>
+                  <li><button type="button" class="tool-icon"><img width="36" height="36" src="assets/icons/bytedance.png" alt="ByteDance"></button></li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -380,6 +386,6 @@
       </div>
     </dialog>
 
-    <script src="script.js?v=toolmotion" defer></script>
+    <script src="script.js?v=toolloop" defer></script>
   </body>
 </html>

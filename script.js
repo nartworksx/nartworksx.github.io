@@ -837,33 +837,63 @@ window.addEventListener("pageshow", syncReel);
 
 // The image alt text names the button and also supplies its visible label.
 const toolList = document.querySelector(".tool-list");
+const toolsWrap = toolList.closest(".tools-wrap");
+const toolsMotion = document.querySelector("#tools-motion");
+const tools = [...toolList.children];
+// Two identical runs make the halfway point visually identical to the start.
+for (const item of tools) {
+  const copy = item.cloneNode(true);
+  copy.setAttribute("aria-hidden", "true");
+  copy.querySelector("button").tabIndex = -1;
+  toolList.append(copy);
+}
+toolList.classList.add("looping");
+toolsMotion.hidden = motion.matches;
+toolsMotion.addEventListener("click", () => {
+  const paused = toolList.classList.toggle("paused");
+  toolsMotion.textContent = paused ? "▶" : "Ⅱ";
+  toolsMotion.setAttribute("aria-label", paused ? "Resume scrolling icons" : "Pause scrolling icons");
+});
+motion.addEventListener("change", () => {
+  hideToolName();
+  toolsMotion.hidden = motion.matches;
+});
 const toolName = document.createElement("span");
 toolName.className = "tool-name";
 toolName.setAttribute("aria-hidden", "true");
-let activeTool;
+let activeTool, toolTimer;
 
 function hideToolName() {
+  clearTimeout(toolTimer);
+  toolList.classList.remove("held");
   activeTool?.classList.remove("is-active");
   activeTool = null;
   toolName.remove();
 }
 
-function showToolName(button) {
+function showToolName(button, keyboard = false) {
   if (activeTool === button) return;
   hideToolName();
   activeTool = button;
+  toolList.classList.add("held");
+  const group = toolsWrap.getBoundingClientRect();
+  if (keyboard && !motion.matches) {
+    const animation = toolList.getAnimations()[0];
+    const rect = button.getBoundingClientRect();
+    if (animation && (rect.left < group.left || rect.right > group.right)) {
+      const index = tools.indexOf(button.parentElement);
+      if (index >= 0) animation.currentTime = animation.effect.getTiming().duration * index / tools.length;
+    }
+  }
   toolName.textContent = button.querySelector("img").alt;
-  button.append(toolName);
+  toolsWrap.append(toolName);
   const box = button.getBoundingClientRect();
-  const half = toolName.offsetWidth / 2 + 10;
+  const half = toolName.offsetWidth / 2;
   const center = box.left + box.width / 2;
-  const shift = Math.max(half - center, Math.min(0, document.documentElement.clientWidth - half - center));
-  toolName.style.setProperty("--shift", shift + "px");
-  const group = toolList.getBoundingClientRect();
-  const top = group.bottom + 48 <= innerHeight
-    ? group.bottom + 12
-    : group.top - toolName.offsetHeight - 14;
-  toolName.style.setProperty("--label-top", (top - box.top) + "px");
+  const left = Math.max(half, Math.min(group.width - half, center - group.left));
+  toolName.style.setProperty("--label-left", left + "px");
+  const top = group.bottom + 40 <= innerHeight ? group.height : -toolName.offsetHeight;
+  toolName.style.setProperty("--label-top", top + "px");
   button.classList.add("is-active");
 }
 
@@ -875,14 +905,17 @@ for (const button of toolList.querySelectorAll("button")) {
     if (event.pointerType === "mouse" && activeTool === button) hideToolName();
   });
   button.addEventListener("focus", () => {
-    if (button.matches(":focus-visible")) showToolName(button);
+    if (button.matches(":focus-visible")) showToolName(button, true);
   });
   button.addEventListener("blur", () => {
     if (activeTool === button) hideToolName();
   });
   button.addEventListener("click", event => {
-    if (event.pointerType !== "mouse" && activeTool === button) hideToolName();
-    else showToolName(button);
+    if (event.pointerType !== "mouse" && activeTool === button) return hideToolName();
+    showToolName(button);
+    if (event.detail && event.pointerType !== "mouse") {
+      toolTimer = setTimeout(hideToolName, 2500);
+    }
   });
 }
 document.addEventListener("pointerdown", event => {
