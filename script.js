@@ -1,3 +1,16 @@
+function shortEpisode(number, title, topic, link) {
+  const episode = String(number).padStart(2, "0");
+  const slug = "fakta-filem-" + episode;
+  return {
+    title, category: "shorts", categoryLabel: "YouTube Shorts · EditorLabMY",
+    meta: "Fakta Filem · EP " + episode,
+    image: "assets/images/" + slug + ".webp",
+    imageAlt: "Fakta Filem " + episode + " cover — " + title,
+    video: "assets/watch/" + slug + ".mp4",
+    roles: [topic], link, linkLabel: "Open episode on Drive"
+  };
+}
+
 const projects = [
   {
     title: "Ceraikan Aku Sekali Lagi",
@@ -24,6 +37,18 @@ const projects = [
     linkLabel: "View episodes on Google Drive"
   },
   {
+    title: "Semua Perempuan Pandang Syahmie!",
+    category: "content", categoryLabel: "AI Team · Alief Irfan",
+    meta: "Syahmie · Video editing",
+    image: "assets/images/syahmie.webp",
+    imageAlt: "Syahmie surrounded by the AI Team cast",
+    landscapeArtwork: true,
+    video: "assets/watch/syahmie.mp4",
+    roles: ["Watch the 50-second preview here or open the full video on Google Drive."],
+    link: "https://drive.google.com/file/d/1Ihem18WjXxHRPgQoYj80nwRWNlJklMGp/view?usp=drivesdk",
+    linkLabel: "Watch full video"
+  },
+  {
     title: "Jangan Pandang Belakang 2",
     category: "film",
     categoryLabel: "Film",
@@ -45,6 +70,10 @@ const projects = [
     director: "Directed by Ayez Shaukat",
     link: "https://drive.google.com/drive/folders/1zLjmy0KZ9Z-CmXHDtelpR46m0f_F35C9?usp=sharing"
   },
+  shortEpisode(1, "Mana Pergi Mic Ni?!", "How boom operators capture dialogue while keeping the microphone out of frame.", "https://drive.google.com/file/d/1yHPvd_-EPKzMyIvsa82Oxiyi6pKhESwl/view?usp=drivesdk"),
+  shortEpisode(2, "Kenapa Tepuk Papan Ni?!", "How a clapperboard helps editors sync sound with picture.", "https://drive.google.com/file/d/1fXjrTZtbSOd3dxMoowx0e3ocFxxtqjGi/view?usp=drivesdk"),
+  shortEpisode(3, "Siapa Tambah Air Ni?!", "How a changing drink level gives away a continuity error.", "https://drive.google.com/file/d/14pJNyusuiiKJlE99hfslvuhtKsAT1O7U/view?usp=drivesdk"),
+  shortEpisode(4, "Mana Pergi Bola Ni?!", "How chroma key makes a green ball disappear on screen.", "https://drive.google.com/file/d/1hoT1eOFIVncNKKoVHTpxWNuZsXXqkBMr/view?usp=drivesdk"),
   {
     title: "Satu Malam Di Pedajal",
     category: "film",
@@ -343,6 +372,7 @@ function renderProjects(filter = "all") {
     .map((project, index) => ({ project, index }))
     .filter(({ project }) => filter === "all" || project.category === filter);
 
+  grid.classList.toggle("shorts-grid", filter === "shorts");
   grid.innerHTML = selected.map(({ project, index }) => cardMarkup(project, index)).join("");
   projectCount.textContent = String(selected.length).padStart(2, "0");
 
@@ -367,8 +397,19 @@ function openProject(index) {
   modalDirector.hidden = !project.director;
 
   modalVisual.classList.toggle("is-placeholder", !project.image);
+  modal.classList.toggle("wide-player", Boolean(project.video && project.landscapeArtwork));
   modalVisual.style.backgroundImage = project.image ? `url("${project.image}")` : "";
   modalVisual.innerHTML = project.landscapeArtwork ? projectArtwork(project) : "";
+  if (project.video) {
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "none";
+    video.poster = project.image;
+    video.src = project.video;
+    video.setAttribute("aria-label", project.title);
+    modalVisual.replaceChildren(video);
+  }
   if (!project.image) modalVisual.innerHTML = `<span>${escapeHTML(project.title)}</span>`;
 
   if (project.link) {
@@ -410,7 +451,16 @@ modalClose.addEventListener("click", closeProject);
 modal.addEventListener("click", (event) => {
   if (event.target === modal) closeProject();
 });
-modal.addEventListener("close", () => document.body.classList.remove("modal-open"));
+modal.addEventListener("close", () => {
+  document.body.classList.remove("modal-open");
+  const video = modalVisual.querySelector("video");
+  if (video) {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    video.remove();
+  }
+});
 
 function setMenu(open) {
   menuToggle.setAttribute("aria-expanded", String(open));
@@ -504,7 +554,9 @@ photos.addEventListener("touchend", e => {
 });
 
 const strip = document.querySelector(".filmstrip");
-for (const index of [0, 14, 17]) {
+for (const title of ["Ceraikan Aku Sekali Lagi", "Bunga Salju", "Dendam Seorang Madu"]) {
+  const index = projects.findIndex(project => project.title === title);
+  if (index < 0) continue;
   const project = projects[index];
   if (!project.image) continue;
   const button = document.createElement("button");
