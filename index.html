@@ -19,6 +19,7 @@
     <link rel="icon" type="image/png" href="assets/images/nartworks-logo.png" />
     <link rel="preload" href="assets/images/nartworks-logo.png" as="image" />
     <link rel="stylesheet" href="styles.css?v=toolloop" />
+    <link rel="stylesheet" href="studio.css">
     <link rel="stylesheet" href="intro.css?v=assemble" />
     <script>
       if ((!location.hash || location.hash === "#intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -103,6 +104,7 @@
         <a href="#about">About</a>
         <a href="#drama">Drama</a>
         <a href="#work">Work</a>
+        <a href="#studio">Studio</a>
         <a href="#experience">Experience</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -275,6 +277,64 @@
         <button class="button expand" aria-controls="project-grid" aria-expanded="false">View all projects</button>
       </section>
 
+      <section id="studio" class="section studio" aria-labelledby="studio-title">
+        <div class="shell">
+          <div class="studio-grid">
+            <div class="studio-intro reveal">
+              <div class="studio-kicker"><img src="assets/studio/icon.png" width="40" height="40" alt="" loading="lazy">Software development</div>
+              <h2 id="studio-title">EditorLab MY <span>Studio</span></h2>
+              <p>I built a Windows app for video editors who mix their own sound. Auto Sound Polish cleans up dialogue, balances music and effects, and prepares a stereo master in one pass.</p>
+              <div class="studio-actions">
+                <button class="studio-watch" type="button" aria-haspopup="dialog"><span aria-hidden="true">▶</span> Watch demo</button>
+                <a href="https://editorlab-my-studio.pages.dev/" target="_blank" rel="noopener noreferrer">Visit Studio ↗</a>
+              </div>
+            </div>
+            <div class="studio-tour reveal">
+              <button class="studio-screen" type="button" aria-label="Enlarge Studio screenshot" aria-haspopup="dialog">
+                <img width="1366" height="808" loading="lazy" src="assets/studio/Polished.png" alt="EditorLab mixer with separate dialogue, music and effects tracks">
+                <span aria-hidden="true">⤢</span>
+              </button>
+              <div class="studio-tabs" role="group" aria-label="Explore Studio screens">
+                <button type="button" aria-pressed="true" data-shot="Polished">Mixer</button>
+                <button type="button" aria-pressed="false" data-shot="TimelineReady">Timeline</button>
+                <button type="button" aria-pressed="false" data-shot="Inspector">Inspector</button>
+                <button type="button" aria-pressed="false" data-shot="Report">Repair report</button>
+              </div>
+              <p class="studio-caption" aria-live="polite">Mix dialogue, music and effects on separate tracks.</p>
+            </div>
+          </div>
+          <div class="studio-lab reveal" role="group" aria-labelledby="lab-title">
+            <div class="lab-row">
+              <h3 id="lab-title">Hear the difference<span>.</span></h3>
+              <div class="lab-samples" role="group" aria-label="Choose a recording">
+                <button type="button" data-sample="Noise" aria-pressed="true">Noise</button>
+                <button type="button" data-sample="Room" aria-pressed="false">Room echo</button>
+                <button type="button" data-sample="Repair" aria-pressed="false">Uneven levels</button>
+              </div>
+            </div>
+            <div class="lab-console">
+              <button class="lab-play" type="button" aria-label="Play audio sample">▶</button>
+              <div class="lab-wave">
+                <canvas aria-hidden="true"></canvas>
+                <input type="range" aria-label="Seek audio sample" min="0" max="12.3" step="0.01" value="0">
+              </div>
+              <span class="lab-time">0:00 / 0:12</span>
+              <div class="lab-ab" role="group" aria-label="Compare audio processing">
+                <button type="button" aria-pressed="true">Before</button>
+                <button type="button" aria-pressed="false">After</button>
+              </div>
+            </div>
+            <p class="lab-note" role="status">Press play, then switch between Before and After. Listen for the hiss between words.</p>
+            <small>Level-matched samples with simulated recording issues.</small>
+          </div>
+        </div>
+        <dialog id="studio-viewer" aria-label="EditorLab MY Studio preview">
+          <button class="modal-close" type="button" aria-label="Close Studio preview">×</button>
+          <img alt="" hidden>
+          <video controls playsinline preload="none" poster="assets/studio/poster.webp" aria-label="EditorLab MY Studio product demo" hidden></video>
+        </dialog>
+      </section>
+
       <section class="section shell" id="experience" aria-labelledby="experience-title">
         <div class="career">
           <div class="reveal">
@@ -387,5 +447,6 @@
     </dialog>
 
     <script src="script.js?v=toolloop" defer></script>
+    <script src="studio.js" defer></script>
   </body>
 </html>
