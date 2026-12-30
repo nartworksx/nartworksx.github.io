@@ -834,3 +834,61 @@ motion.addEventListener("change", () => {
 });
 document.addEventListener("visibilitychange", syncReel);
 window.addEventListener("pageshow", syncReel);
+
+// The image alt text names the button and also supplies its visible label.
+const toolList = document.querySelector(".tool-list");
+const toolName = document.createElement("span");
+toolName.className = "tool-name";
+toolName.setAttribute("aria-hidden", "true");
+let activeTool;
+
+function hideToolName() {
+  activeTool?.classList.remove("is-active");
+  activeTool = null;
+  toolName.remove();
+}
+
+function showToolName(button) {
+  if (activeTool === button) return;
+  hideToolName();
+  activeTool = button;
+  toolName.textContent = button.querySelector("img").alt;
+  button.append(toolName);
+  const box = button.getBoundingClientRect();
+  const half = toolName.offsetWidth / 2 + 10;
+  const center = box.left + box.width / 2;
+  const shift = Math.max(half - center, Math.min(0, document.documentElement.clientWidth - half - center));
+  toolName.style.setProperty("--shift", shift + "px");
+  const group = toolList.getBoundingClientRect();
+  const top = group.bottom + 48 <= innerHeight
+    ? group.bottom + 12
+    : group.top - toolName.offsetHeight - 14;
+  toolName.style.setProperty("--label-top", (top - box.top) + "px");
+  button.classList.add("is-active");
+}
+
+for (const button of toolList.querySelectorAll("button")) {
+  button.addEventListener("pointerenter", event => {
+    if (event.pointerType === "mouse") showToolName(button);
+  });
+  button.addEventListener("pointerleave", event => {
+    if (event.pointerType === "mouse" && activeTool === button) hideToolName();
+  });
+  button.addEventListener("focus", () => {
+    if (button.matches(":focus-visible")) showToolName(button);
+  });
+  button.addEventListener("blur", () => {
+    if (activeTool === button) hideToolName();
+  });
+  button.addEventListener("click", event => {
+    if (event.pointerType !== "mouse" && activeTool === button) hideToolName();
+    else showToolName(button);
+  });
+}
+document.addEventListener("pointerdown", event => {
+  if (activeTool && !activeTool.contains(event.target)) hideToolName();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") hideToolName();
+});
+window.addEventListener("resize", hideToolName);

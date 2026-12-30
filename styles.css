@@ -339,7 +339,36 @@ button {
 }
 
 .tool-list li { display:grid; place-items:center; }
-.tool-list img { display:block; object-fit:contain; }
+.tool-icon {
+  display:grid; place-items:center; position:relative; cursor:pointer;
+  width:44px; height:44px; margin:-4px; padding:0; border:0;
+  border-radius:12px; background:none; touch-action:manipulation;
+}
+.tool-icon:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+.tool-icon img {
+  display:block; object-fit:contain; pointer-events:none;
+  transition:transform .32s cubic-bezier(.2,.85,.3,1.45),filter .25s ease;
+}
+.tool-icon.is-active { z-index:2; }
+.tool-icon.is-active img {
+  transform:translateY(-4px) scale(1.14);
+  filter:drop-shadow(0 5px 9px #fa643f55);
+}
+.tool-name {
+  position:absolute; top:var(--label-top); left:calc(50% + var(--shift,0px));
+  transform:translate(-50%,5px);
+  padding:7px 12px; border:1px solid #fa643f88; border-radius:9px;
+  background:#211815; color:var(--text); white-space:nowrap;
+  font:600 13px/1.25 system-ui,sans-serif;
+  box-shadow:0 6px 18px #0006; pointer-events:none;
+  opacity:0; visibility:hidden; transition:opacity .16s ease,transform .22s var(--ease);
+}
+.is-active .tool-name {
+  visibility:visible; opacity:1; transform:translate(-50%,0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-icon.is-active img { transform:none; }
+}
 .tool-list img:is([alt="OpenArt"],[alt="ElevenLabs"],[alt="CapCut"]) { border-radius:8px; }
 .career > div:last-child { container-type:inline-size; }
 @container (max-width: 535px) {
