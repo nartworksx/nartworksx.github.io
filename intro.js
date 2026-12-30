@@ -39,7 +39,7 @@
 
   function alignLogo() {
     const target = brand.getBoundingClientRect();
-    dialog.style.setProperty("--ink-level", brand.closest(".is-scrolled") ? 1 : 0);
+    dialog.style.setProperty("--ink-level", 1);
     dialog.style.setProperty("--dest-x", (target.left + target.width / 2 - dialog.clientWidth / 2) + "px");
     dialog.style.setProperty("--dest-y", (target.top + target.height / 2 - dialog.clientHeight / 2) + "px");
     dialog.style.setProperty("--dest-scale", target.width / logo.offsetWidth);

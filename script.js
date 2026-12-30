@@ -302,7 +302,7 @@ const modalMeta = document.querySelector("#modal-meta");
 const modalRoles = document.querySelector("#modal-roles");
 const modalDirector = document.querySelector("#modal-director");
 const modalLink = document.querySelector("#modal-link");
-const modalClose = document.querySelector(".modal-close");
+const modalClose = modal.querySelector(".modal-close");
 const menuToggle = document.querySelector(".menu-toggle");
 const siteNav = document.querySelector(".site-nav");
 const header = document.querySelector(".site-header");
@@ -504,7 +504,7 @@ photos.addEventListener("touchend", e => {
 });
 
 const strip = document.querySelector(".filmstrip");
-for (const index of [2, 1, 8, 0, 14, 4, 19, 11, 3, 16, 27, 5]) {
+for (const index of [0, 14, 17]) {
   const project = projects[index];
   if (!project.image) continue;
   const button = document.createElement("button");
@@ -516,6 +516,9 @@ for (const index of [2, 1, 8, 0, 14, 4, 19, 11, 3, 16, 27, 5]) {
   button.setAttribute("aria-label", "View " + project.title);
   button.addEventListener("click", () => openProject(index));
   button.dataset.index = index;
+  const credit = document.createElement("span");
+  credit.innerHTML = `<strong>${escapeHTML(project.title)}</strong>${escapeHTML(project.categoryLabel)}`;
+  button.append(credit);
   strip.append(button);
 }
 strip.addEventListener("keydown", event => {
@@ -697,3 +700,72 @@ function installPreviews() {
   setEnabled(enabled);
 }
 installPreviews();
+
+const reel = document.querySelector("#reel-dialog");
+const reelVideo = reel.querySelector("video");
+const quality = document.querySelector("#reel-quality");
+const network = navigator.connection;
+const limitedData = network?.saveData || ["slow-2g", "2g", "3g"].includes(network?.effectiveType);
+if (limitedData) {
+  quality.selectedIndex = 1;
+  reelVideo.src = quality.value;
+}
+quality.addEventListener("change", () => {
+  const position = reelVideo.currentTime;
+  const resume = !reelVideo.paused;
+  reelVideo.src = quality.value;
+  reelVideo.currentTime = position;
+  if (resume) reelVideo.play().catch(() => {});
+});
+function warmReel() {
+  if (!network?.saveData && reelVideo.preload === "none") reelVideo.preload = "auto";
+}
+const reelButton = document.querySelector(".reel");
+reelButton.addEventListener("pointerenter", warmReel);
+reelButton.addEventListener("focus", warmReel);
+reelButton.addEventListener("touchstart", warmReel, {passive:true});
+reelButton.addEventListener("click", () => {
+  reel.showModal();
+  document.body.classList.add("modal-open");
+  reelVideo.play().catch(() => { /* Native controls remain available. */ });
+});
+reel.querySelector("button").addEventListener("click", () => reel.close());
+reel.addEventListener("click", event => {
+  if (event.target === reel) reel.close();
+});
+reel.addEventListener("close", () => {
+  reelVideo.pause();
+  reelVideo.currentTime = 0;
+  document.body.classList.remove("modal-open");
+});
+
+const reelCover = document.querySelector(".reel-art video");
+const loopControl = document.querySelector(".loop-control");
+let previewAllowed = !matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData;
+let inView = false;
+function syncReel() {
+  if (inView && previewAllowed && !document.hidden && !document.querySelector("dialog[open], .site-nav.is-open")) {
+    reelCover.play().catch(() => {});
+  } else reelCover.pause();
+}
+function updateLoopControl() {
+  loopControl.textContent = reelCover.paused ? "▶" : "Ⅱ";
+  loopControl.setAttribute("aria-label", (reelCover.paused ? "Play" : "Pause") + " showreel preview");
+}
+reelCover.addEventListener("playing", updateLoopControl);
+reelCover.addEventListener("canplaythrough", () => {
+  if (!limitedData && inView && !document.hidden) warmReel();
+}, {once:true});
+reelCover.addEventListener("pause", updateLoopControl);
+loopControl.addEventListener("click", () => {
+  previewAllowed = reelCover.paused;
+  syncReel();
+});
+new IntersectionObserver(([entry]) => {
+  inView = entry.intersectionRatio > .1;
+  syncReel();
+}, {threshold:[0,.1]}).observe(reelCover);
+new MutationObserver(syncReel).observe(document.body, {
+  subtree:true, attributes:true, attributeFilter:["open","aria-expanded"]
+});
+document.addEventListener("visibilitychange", syncReel);
