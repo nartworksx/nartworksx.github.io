@@ -753,71 +753,84 @@ function installPreviews() {
 }
 installPreviews();
 
-const reel = document.querySelector("#reel-dialog");
-const reelVideo = reel.querySelector("video");
+// One inline decoder for the whole reel. Buffer during the logo, play only after it closes.
+const reel = document.querySelector("#home-reel");
 const quality = document.querySelector("#reel-quality");
-const network = navigator.connection;
-const limitedData = network?.saveData || ["slow-2g", "2g", "3g"].includes(network?.effectiveType);
-if (limitedData) {
-  quality.selectedIndex = 1;
-  reelVideo.src = quality.value;
+const soundToggle = document.querySelector("#reel-sound");
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let visibleReel = false;
+let wantsPlayback = !motion.matches && !navigator.connection?.saveData;
+let suspended = false;
+
+if (navigator.connection?.saveData) quality.selectedIndex = 1;
+reel.src = quality.value;
+
+function playReel() {
+  reel.play().catch(error => {
+    if (error.name !== "NotAllowedError") return;
+    // Returning to an audible video can require a new gesture on mobile.
+    if (!reel.muted) {
+      reel.muted = true;
+      reel.play().catch(() => {});
+    }
+  });
 }
+
+function syncReel() {
+  const blocked = document.hidden || !visibleReel || document.querySelector("dialog[open], .site-nav.is-open");
+  if (blocked) {
+    if (!reel.paused) {
+      suspended = true;
+      reel.pause();
+    }
+    return;
+  }
+  if (wantsPlayback && reel.paused) playReel();
+}
+
+reel.addEventListener("play", () => {
+  suspended = false;
+  wantsPlayback = true;
+});
+reel.addEventListener("pause", () => {
+  if (!suspended && reel.paused) wantsPlayback = false;
+  suspended = false;
+});
 quality.addEventListener("change", () => {
-  const position = reelVideo.currentTime;
-  const resume = !reelVideo.paused;
-  reelVideo.src = quality.value;
-  reelVideo.currentTime = position;
-  if (resume) reelVideo.play().catch(() => {});
-});
-function warmReel() {
-  if (!network?.saveData && reelVideo.preload === "none") reelVideo.preload = "auto";
-}
-const reelButton = document.querySelector(".reel");
-reelButton.addEventListener("pointerenter", warmReel);
-reelButton.addEventListener("focus", warmReel);
-reelButton.addEventListener("touchstart", warmReel, {passive:true});
-reelButton.addEventListener("click", () => {
-  reel.showModal();
-  document.body.classList.add("modal-open");
-  reelVideo.play().catch(() => { /* Native controls remain available. */ });
-});
-reel.querySelector("button").addEventListener("click", () => reel.close());
-reel.addEventListener("click", event => {
-  if (event.target === reel) reel.close();
-});
-reel.addEventListener("close", () => {
-  reelVideo.pause();
-  reelVideo.currentTime = 0;
-  document.body.classList.remove("modal-open");
+  const position = reel.currentTime;
+  const resume = !reel.paused;
+  reel.src = quality.value;
+  reel.currentTime = position;
+  if (resume) playReel();
 });
 
-const reelCover = document.querySelector(".reel-art video");
-const loopControl = document.querySelector(".loop-control");
-let previewAllowed = !matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData;
-let inView = false;
-function syncReel() {
-  if (inView && previewAllowed && !document.hidden && !document.querySelector("dialog[open], .site-nav.is-open")) {
-    reelCover.play().catch(() => {});
-  } else reelCover.pause();
+function showSoundState() {
+  const muted = reel.muted || reel.volume === 0;
+  soundToggle.querySelector("span").textContent = muted ? "Unmute" : "Mute";
+  soundToggle.setAttribute("aria-label", muted ? "Unmute showreel" : "Mute showreel");
+  soundToggle.classList.toggle("muted", muted);
 }
-function updateLoopControl() {
-  loopControl.textContent = reelCover.paused ? "▶" : "Ⅱ";
-  loopControl.setAttribute("aria-label", (reelCover.paused ? "Play" : "Pause") + " showreel preview");
-}
-reelCover.addEventListener("playing", updateLoopControl);
-reelCover.addEventListener("canplaythrough", () => {
-  if (!limitedData && inView && !document.hidden) warmReel();
-}, {once:true});
-reelCover.addEventListener("pause", updateLoopControl);
-loopControl.addEventListener("click", () => {
-  previewAllowed = reelCover.paused;
-  syncReel();
+soundToggle.addEventListener("click", () => {
+  const enable = reel.muted || reel.volume === 0;
+  if (enable && !reel.volume) reel.volume = 1;
+  reel.muted = !enable;
+  if (enable && reel.paused) playReel();
 });
+reel.addEventListener("volumechange", showSoundState);
+showSoundState();
+
 new IntersectionObserver(([entry]) => {
-  inView = entry.intersectionRatio > .1;
+  visibleReel = entry.isIntersecting && entry.intersectionRatio >= .1;
+  if (visibleReel && wantsPlayback) reel.preload = "auto";
   syncReel();
-}, {threshold:[0,.1]}).observe(reelCover);
+}, {threshold:[0, .1]}).observe(reel);
 new MutationObserver(syncReel).observe(document.body, {
-  subtree:true, attributes:true, attributeFilter:["open","aria-expanded"]
+  subtree:true, attributes:true, attributeFilter:["open", "aria-expanded"]
+});
+motion.addEventListener("change", () => {
+  wantsPlayback = !motion.matches && !navigator.connection?.saveData;
+  if (!wantsPlayback) reel.pause();
+  else syncReel();
 });
 document.addEventListener("visibilitychange", syncReel);
+window.addEventListener("pageshow", syncReel);
