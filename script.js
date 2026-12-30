@@ -368,7 +368,10 @@ function cardMarkup(project, index) {
     </article>`;
 }
 
-function renderProjects(filter = "all") {
+const archiveMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let currentFilter = "all";
+function renderProjects(filter = currentFilter) {
+  currentFilter = filter;
   const selected = projects
     .map((project, index) => ({ project, index }))
     .filter(({ project }) => filter === "all" || project.category === filter);
@@ -377,16 +380,34 @@ function renderProjects(filter = "all") {
     selected.sort((a,b) => Number(b.project.category === "film") - Number(a.project.category === "film"));
   }
   grid.classList.toggle("shorts-grid", filter === "shorts");
-  grid.innerHTML = selected.map(({ project, index }) => cardMarkup(project, index)).join("");
+  const moving = !grid.classList.contains("listing") && !archiveMotion.matches &&
+    !navigator.connection?.saveData && selected.length > 1;
+  grid.classList.toggle("moving", moving);
+  grid.removeAttribute("data-held");
+  grid.closest("#work").classList.toggle("has-tracks", moving);
+  const cards = selected.map(({ project, index }) => cardMarkup(project, index));
+  if (moving) {
+    const split = cards.length > 11 ? Math.ceil(cards.length / 2) : cards.length;
+    const rows = [cards.slice(0, split), cards.slice(split)].filter(row => row.length);
+    grid.replaceChildren(...rows.map(row => {
+      const track = document.createElement("div");
+      track.className = "poster-track";
+      track.style.setProperty("--count", row.length);
+      track.innerHTML = row.join("");
+      // The second run is visual only, keeping each film in the tab order once.
+      for (const card of [...track.children]) {
+        card.classList.remove("reveal");
+        const copy = card.cloneNode(true);
+        copy.setAttribute("aria-hidden", "true");
+        copy.querySelector("button").tabIndex = -1;
+        track.append(copy);
+      }
+      return track;
+    }));
+  } else {
+    grid.innerHTML = cards.join("");
+  }
   projectCount.textContent = String(selected.length).padStart(2, "0");
-
-  grid.querySelectorAll(".project-card").forEach((card) => {
-    const open = () => openProject(Number(card.dataset.index));
-    card.addEventListener("click", (event) => {
-      if (!event.target.closest("a")) open();
-    });
-  });
-
 
   observeReveals(grid);
 }
@@ -508,7 +529,9 @@ viewMode.addEventListener("click", () => {
   const listing = grid.classList.toggle("listing");
   viewMode.setAttribute("aria-pressed", String(listing));
   viewMode.innerHTML = listing ? "▦ &nbsp; Grid view" : "☰ &nbsp; List view";
+  renderProjects();
 });
+archiveMotion.addEventListener("change", () => renderProjects());
 renderProjects();
 observeReveals();
 
@@ -587,7 +610,7 @@ function installPreviews() {
   const selector = ".project-card, .filmstrip button";
   const nearby = new Set();
   const players = new Map();
-  let active, hovered, focused, frame;
+  let active, hovered, focused, touched, frame;
   let enabled = !reduced.matches && !navigator.connection?.saveData;
 
   // Keep a small window of decoded media instead of loading the whole gallery.
@@ -603,10 +626,15 @@ function installPreviews() {
       if (active === card && player.parentElement === card) card.classList.add("previewing");
     });
     player.addEventListener("ended", () => {
+      if (touched === card) touched = null;
       if (active === card) choose(true);
     });
     player.addEventListener("error", () => {
-      if (players.get(card) === player && active === card) stop();
+      if (players.get(card) === player && active === card) {
+        if (touched === card) touched = null;
+        stop();
+        grid.removeAttribute("data-held");
+      }
     });
     const poster = projects[Number(card.dataset.index)].image;
     player.src = poster.replace("images/", "previews/").replace(/\.[^.]+$/, ".mp4");
@@ -646,19 +674,34 @@ function installPreviews() {
   }
 
   function choose(advance = false) {
-    if (!enabled || document.hidden || document.querySelector("dialog[open], .site-nav.is-open")) {
+    const blocked = document.hidden || !!document.querySelector("dialog[open], .site-nav.is-open");
+    const explicit = touched || hovered || focused;
+    const poster = explicit?.closest(".poster-track") ? explicit : null;
+    grid.toggleAttribute("data-held", !enabled || blocked || !!poster);
+    if (!enabled || blocked) {
       stop();
       retain([]);
       return;
     }
 
     const top = header.offsetHeight;
+    if (poster) {
+      const box = poster.getBoundingClientRect();
+      if (box.bottom > top && box.top < innerHeight) {
+        start(poster, touched !== poster);
+        retain([poster]);
+        return;
+      }
+      if (touched) {
+        touched = null;
+        grid.removeAttribute("data-held");
+      }
+    }
     const mid = (innerHeight + top) / 2;
     const stripBox = strip.getBoundingClientRect();
-    const explicit = hovered || focused;
     const candidates = [];
     const pool = new Set(nearby);
-    if (explicit) pool.add(explicit);
+    if (explicit && !poster) pool.add(explicit);
     for (const el of pool) {
       const r = el.getBoundingClientRect();
       if (!r.height || r.right <= 0 || r.left >= innerWidth) continue;
@@ -710,12 +753,18 @@ function installPreviews() {
   function observeCards() {
     observer.disconnect();
     nearby.clear();
-    hovered = focused = null;
+    hovered = focused = touched = null;
     stop();
     retain([]);
-    document.querySelectorAll(selector).forEach(el => observer.observe(el));
+    document.querySelectorAll(selector).forEach(el => {
+      if (!el.closest(".poster-track")) observer.observe(el);
+    });
+    choose();
   }
   new MutationObserver(observeCards).observe(grid, { childList:true, attributes:true, attributeFilter:["class"] });
+  new IntersectionObserver(([entry]) => {
+    grid.toggleAttribute("data-away", !entry.isIntersecting);
+  }, { rootMargin:"160px 0px" }).observe(grid);
   new MutationObserver(() => choose()).observe(document.body, {
     subtree:true, attributes:true, attributeFilter:["open", "aria-expanded"]
   });
@@ -723,7 +772,7 @@ function installPreviews() {
     area.addEventListener("pointerover", event => {
       if (event.pointerType !== "mouse") return;
       const card = event.target.closest(selector);
-      if (card && card !== hovered) { hovered = card; choose(); }
+      if (card && card !== hovered) { touched = null; hovered = card; choose(); }
     });
     area.addEventListener("pointerout", event => {
       if (hovered && !hovered.contains(event.relatedTarget)) { hovered = null; schedule(); }
@@ -731,14 +780,47 @@ function installPreviews() {
     area.addEventListener("focusin", event => {
       if (!event.target.matches(":focus-visible")) return;
       focused = event.target.closest(selector);
+      const track = focused?.closest(".poster-track");
+      if (track) {
+        const bounds = grid.getBoundingClientRect();
+        const rect = focused.getBoundingClientRect();
+        const animation = track.getAnimations()[0];
+        if (animation && (rect.left < bounds.left || rect.right > bounds.right)) {
+          const i = Array.prototype.indexOf.call(track.children, focused);
+          const phase = i / (track.children.length / 2);
+          animation.currentTime = animation.effect.getTiming().duration *
+            (track === grid.firstElementChild ? phase : 1 - phase);
+        }
+      }
       choose();
     });
     area.addEventListener("focusout", () => { focused = null; schedule(); });
   }
+  grid.addEventListener("click", event => {
+    const card = event.target.closest(".project-card");
+    if (!card) return;
+    const touch = event.pointerType === "touch" || event.pointerType === "pen" ||
+      (!event.pointerType && event.detail && matchMedia("(hover: none)").matches);
+    if (touch && enabled && card.closest(".poster-track") && touched !== card) {
+      touched = card;
+      hovered = focused = null;
+      choose();
+      return;
+    }
+    touched = null;
+    openProject(Number(card.dataset.index));
+  });
+  document.addEventListener("pointerdown", event => {
+    if (touched && !touched.contains(event.target)) {
+      touched = null;
+      choose();
+    }
+  });
   function setEnabled(value) {
     enabled = value;
+    if (!value) touched = null;
     toggle.setAttribute("aria-pressed", String(enabled));
-    toggle.title = enabled ? "Pause video previews" : "Play video previews";
+    toggle.title = enabled ? "Pause posters and previews" : "Play posters and previews";
     choose();
   }
   toggle.addEventListener("click", () => setEnabled(!enabled));

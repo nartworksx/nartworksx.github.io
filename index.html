@@ -20,7 +20,7 @@
     <link rel="preload" href="assets/images/nartworks-logo.png" as="image" />
     <link rel="stylesheet" href="styles.css?v=cinema1" />
     <link rel="stylesheet" href="studio.css">
-    <link rel="stylesheet" href="cinema.css">
+    <link rel="stylesheet" href="cinema.css?v=posterloop">
     <link rel="stylesheet" href="intro.css?v=assemble" />
     <script>
       if ((!location.hash || location.hash === "#intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -177,6 +177,7 @@
           <p class="project-total" aria-live="polite"><span id="project-count">33</span> projects</p>
         </div>
 
+        <p class="archive-hint">Tap to preview · Tap again for details</p>
         <div class="project-grid" id="project-grid"></div>
       </section>
 
@@ -439,7 +440,7 @@
       </div>
     </dialog>
 
-    <script src="script.js?v=cinema1" defer></script>
+    <script src="script.js?v=posterloop" defer></script>
     <script src="studio.js?v=cinema1" defer></script>
   </body>
 </html>
