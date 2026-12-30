@@ -119,7 +119,7 @@
     paint.clearRect(0, 0, w, h);
     peaks.forEach((peak, i) => {
       const height = Math.max(3, h * peak);
-      paint.fillStyle = i / peaks.length < ratio ? "#ff754e" : version ? "#bd97ff" : "#968da9";
+      paint.fillStyle = i / peaks.length < ratio ? "#ff754e" : version ? "#ffad7d" : "#918782";
       paint.fillRect(i * dx, (h-height)/2, dx*.63, height);
     });
     paint.fillStyle = "#fff";

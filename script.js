@@ -342,15 +342,16 @@ const escapeHTML = (value) =>
     return entities[character];
   });
 
-function projectArtwork(project) {
-  const image = `<img class="project-image" src="${project.image}" alt="${escapeHTML(project.imageAlt)}" loading="lazy">`;
+function projectArtwork(project, thumbnail = false) {
+  const src = thumbnail ? project.image.replace("images/", "posters/").replace(/\.[^.]+$/, ".webp") : project.image;
+  const image = `<img class="project-image" src="${src}" alt="${escapeHTML(project.imageAlt)}" decoding="async" loading="lazy">`;
   if (!project.landscapeArtwork) return image;
-  return `<div class="landscape-artwork" style="background-image: url('${project.image}')">${image}</div>`;
+  return `<div class="landscape-artwork" style="background-image: url('${src}')">${image}</div>`;
 }
 
 function cardMarkup(project, index) {
   const visual = project.image
-    ? projectArtwork(project)
+    ? projectArtwork(project, true)
     : `<div class="project-placeholder" aria-hidden="true"><span>${escapeHTML(project.title)}</span></div>`;
 
   return `
@@ -372,6 +373,9 @@ function renderProjects(filter = "all") {
     .map((project, index) => ({ project, index }))
     .filter(({ project }) => filter === "all" || project.category === filter);
 
+  if (filter === "all") {
+    selected.sort((a,b) => Number(b.project.category === "film") - Number(a.project.category === "film"));
+  }
   grid.classList.toggle("shorts-grid", filter === "shorts");
   grid.innerHTML = selected.map(({ project, index }) => cardMarkup(project, index)).join("");
   projectCount.textContent = String(selected.length).padStart(2, "0");
@@ -383,7 +387,7 @@ function renderProjects(filter = "all") {
     });
   });
 
-  updateGrid(false);
+
   observeReveals(grid);
 }
 
@@ -503,22 +507,7 @@ const viewMode = document.querySelector(".view-mode");
 viewMode.addEventListener("click", () => {
   const listing = grid.classList.toggle("listing");
   viewMode.setAttribute("aria-pressed", String(listing));
-  updateGrid(listing);
-});
-const expand = document.querySelector(".expand");
-function updateGrid(expanded) {
-  const listing = grid.classList.contains("listing");
-  expand.hidden = listing || grid.children.length <= 6;
-  expanded = listing || expanded;
-  expand.textContent = expanded ? "Show fewer projects −" : "View all " + grid.children.length + " projects +";
-  expand.setAttribute("aria-expanded", String(expanded));
-  grid.classList.toggle("compact", !expanded);
-}
-expand.addEventListener("click", () => {
-  const opening = grid.classList.contains("compact");
-  updateGrid(opening);
-  if (opening) grid.children[6].querySelector("button").focus({preventScroll:true});
-  else document.querySelector("#work").scrollIntoView();
+  viewMode.innerHTML = listing ? "▦ &nbsp; Grid view" : "☰ &nbsp; List view";
 });
 renderProjects();
 observeReveals();
@@ -578,9 +567,15 @@ strip.addEventListener("keydown", event => {
   if (event.key === "ArrowLeft") event.target.previousElementSibling?.focus();
 });
 const navLinks = [...siteNav.querySelectorAll("a")];
+const navSections = navLinks.map(link => document.querySelector(link.hash));
+let currentLink;
 function trackSection() {
-  const current = navLinks.filter(a => document.querySelector(a.hash).getBoundingClientRect().top <= innerHeight * .4).pop();
-  navLinks.forEach(a => a === current ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
+  const index = navSections.findLastIndex(section => section.getBoundingClientRect().top <= innerHeight * .4);
+  const current = navLinks[index];
+  if (current === currentLink) return;
+  currentLink?.removeAttribute("aria-current");
+  current?.setAttribute("aria-current", "location");
+  currentLink = current;
 }
 window.addEventListener("scroll", trackSection, { passive: true });
 trackSection();
@@ -659,6 +654,7 @@ function installPreviews() {
 
     const top = header.offsetHeight;
     const mid = (innerHeight + top) / 2;
+    const stripBox = strip.getBoundingClientRect();
     const explicit = hovered || focused;
     const candidates = [];
     const pool = new Set(nearby);
@@ -667,7 +663,10 @@ function installPreviews() {
       const r = el.getBoundingClientRect();
       if (!r.height || r.right <= 0 || r.left >= innerWidth) continue;
       const height = Math.min(innerHeight, r.bottom) - Math.max(top, r.top);
-      const width = Math.min(innerWidth, r.right) - Math.max(0, r.left);
+      const inStrip = el.parentElement === strip;
+      const width = Math.min(inStrip ? stripBox.right : innerWidth, r.right) -
+        Math.max(inStrip ? stripBox.left : 0, r.left);
+      if (width <= 0) continue;
       candidates.push({
         el, y: Math.abs(r.top + r.height / 2 - mid),
         x: Math.abs(r.left + r.width / 2 - innerWidth / 2),
@@ -706,7 +705,7 @@ function installPreviews() {
       else nearby.delete(entry.target);
     }
     schedule();
-  }, {rootMargin: "640px 0px"});
+  }, {rootMargin: "320px 0px"});
 
   function observeCards() {
     observer.disconnect();
@@ -755,6 +754,52 @@ installPreviews();
 
 // One inline decoder for the whole reel. Buffer during the logo, play only after it closes.
 const reel = document.querySelector("#home-reel");
+const reelToggle = document.querySelector("#reel-toggle");
+const seekReel = document.querySelector("#reel-seek");
+const reelProgress = document.querySelector(".reel-progress div");
+const elapsed = document.querySelector("#elapsed");
+const fullScreen = document.querySelector("#reel-full");
+let progressFrame;
+function drawReelTime() {
+  const seconds = reel.currentTime;
+  const label = "00:" + String(Math.floor(seconds)).padStart(2, "0");
+  if (elapsed.textContent !== label) {
+    elapsed.textContent = label;
+    seekReel.setAttribute("aria-valuetext", label + " of 00:24");
+  }
+  if (Math.abs(Number(seekReel.value) - seconds) > .12) seekReel.value = seconds;
+  reelProgress.style.transform = "scaleX(" + seconds / 24 + ")";
+}
+function animateTime() {
+  drawReelTime();
+  if (!reel.paused && !document.hidden) progressFrame = requestAnimationFrame(animateTime);
+}
+function updateTransport() {
+  cancelAnimationFrame(progressFrame);
+  reelToggle.textContent = reel.paused ? "▶" : "Ⅱ";
+  reelToggle.setAttribute("aria-label", reel.paused ? "Play showreel" : "Pause showreel");
+  animateTime();
+}
+reelToggle.onclick = () => reel.paused ? playReel() : reel.pause();
+seekReel.oninput = () => { reel.currentTime = Number(seekReel.value); drawReelTime(); };
+reel.addEventListener("play", updateTransport);
+reel.addEventListener("pause", updateTransport);
+reel.addEventListener("seeked", drawReelTime);
+fullScreen.onclick = async () => {
+  reel.controls = true;
+  try {
+    if (reel.requestFullscreen && document.fullscreenEnabled) await reel.requestFullscreen();
+    else if (reel.webkitEnterFullscreen) reel.webkitEnterFullscreen();
+    else throw new Error("Full screen unavailable");
+  } catch {
+    reel.controls = false;
+    window.open(reel.currentSrc || reel.src, "_blank", "noopener");
+  }
+};
+document.addEventListener("fullscreenchange", () => {
+  if (!document.fullscreenElement) reel.controls = false;
+});
+reel.addEventListener("webkitendfullscreen", () => { reel.controls = false; });
 const quality = document.querySelector("#reel-quality");
 const soundToggle = document.querySelector("#reel-sound");
 const motion = matchMedia("(prefers-reduced-motion: reduce)");

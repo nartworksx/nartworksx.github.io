@@ -18,8 +18,9 @@
     <title>Muhammad Muhaimin — Film &amp; Video Portfolio</title>
     <link rel="icon" type="image/png" href="assets/images/nartworks-logo.png" />
     <link rel="preload" href="assets/images/nartworks-logo.png" as="image" />
-    <link rel="stylesheet" href="styles.css?v=toolloop" />
+    <link rel="stylesheet" href="styles.css?v=cinema1" />
     <link rel="stylesheet" href="studio.css">
+    <link rel="stylesheet" href="cinema.css">
     <link rel="stylesheet" href="intro.css?v=assemble" />
     <script>
       if ((!location.hash || location.hash === "#intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -101,10 +102,10 @@
 
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
         <a href="#top">Home</a>
-        <a href="#about">About</a>
         <a href="#drama">Drama</a>
         <a href="#work">Work</a>
         <a href="#studio">Studio</a>
+        <a href="#about">About</a>
         <a href="#experience">Experience</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -112,27 +113,27 @@
     </header>
 
     <main id="main-content">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="shell">
-          <div class="hero-layout">
-            <div class="billing">
-              <div class="identity">
-                <img class="portrait" alt="" src="assets/images/muhaimin.png" fetchpriority="high">
-                <p class="eyebrow">Video editor</p>
-                <h1 id="hero-title">Muhammad <span>Muhaimin<em>.</em></span></h1>
-              </div>
-              <p class="hero-role">I edit TV dramas, trailers and AI productions, and work on camera and sound crews in Malaysia.</p>
-              <div class="hero-actions">
-                <a class="button button-primary" href="#work">View my work <span aria-hidden="true">↓</span></a>
-                <a class="button" href="#contact">Contact me <span aria-hidden="true">↗</span></a>
-              </div>
-            </div>
-            <div class="reel">
-              <video id="home-reel" muted loop playsinline controls preload="none"
-                aria-label="Muhammad Muhaimin showreel" poster="assets/images/reel-cover.jpg?v=cut24"></video>
-              <div class="reel-bar">
-                Showreel <time datetime="PT24S">00:24</time>
-                <button id="reel-sound" type="button" aria-controls="home-reel">
+      <section class="cinema" aria-labelledby="hero-title">
+        <video id="home-reel" muted loop playsinline preload="none" aria-label="Muhammad Muhaimin showreel" poster="assets/images/reel-cover.jpg?v=cut24"></video>
+        <div class="cinema-title shell">
+          <p class="credit-line">Film &amp; video editor <span></span> Malaysia</p>
+          <h1 id="hero-title">Muhammad <em>Muhaimin</em></h1>
+          <div class="cinema-links">
+            <a href="#work">Explore work <span aria-hidden="true">↓</span></a>
+            <a href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="transport shell">
+          <div class="reel-progress">
+            <div aria-hidden="true"></div>
+            <input id="reel-seek" type="range" min="0" max="24" step="0.05" value="0" aria-label="Seek showreel">
+          </div>
+          <div class="transport-row">
+            <button id="reel-toggle" type="button" aria-label="Play showreel">▶</button>
+            <strong>Showreel</strong>
+            <time id="elapsed">00:00</time><span class="runtime">/ 00:24</span>
+            <button id="intro-replay" class="intro-replay" type="button" hidden aria-label="Replay logo intro">↻ <span>Replay intro</span></button>
+            <button id="reel-sound" type="button" aria-controls="home-reel">
                   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M11 4 5 9H2v6h3l6 5Z"/>
                     <path class="waves" d="M15 8q4 4 0 8m3-11q7 7 0 14"/>
@@ -140,133 +141,36 @@
                   </svg>
                   <span>Unmute</span>
                 </button>
-                <select id="reel-quality" aria-label="Showreel quality">
+            <select id="reel-quality" aria-label="Showreel quality">
                   <option value="assets/showreel-1080p.mp4?v=beat48">1080p</option>
                   <option value="assets/showreel.mp4?v=beat48">540p</option>
                 </select>
-              </div>
-            </div>
-          </div>
-          <button type="button" class="intro-replay" id="intro-replay" aria-label="Replay intro, 4 seconds" hidden>
-            <span class="replay-label"><i aria-hidden="true">▶</i>Replay intro</span>
-            <span class="wave" aria-hidden="true"><svg viewBox="0 0 960 48" preserveAspectRatio="none"><path d="M1 23v2M5 23v2M9 23v2M13 23v2M17 23v2M21 23v2M25 23v2M29 23v2M33 23v2M37 23v2M41 23v2M45 23v2M49 23v2M53 23v2M57 23v2M61 23v2M65 23v2M69 23v2M73 23v2M77 23v2M81 23v2M85 23v2M89 23v2M93 23v2M97 23v2M101 23v2M105 23v2M109 22v4M113 23v2M117 22v4M121 22v4M125 22v4M129 22v4M133 22v4M137 22v4M141 22v4M145 22v4M149 22v4M153 22v4M157 22v4M161 22v4M165 22v4M169 21v6M173 21v6M177 21v6M181 21v6M185 21v6M189 21v6M193 21v6M197 21v6M201 21v6M205 20v8M209 21v6M213 21v6M217 21v6M221 21v6M225 21v6M229 21v6M233 20v8M237 20v8M241 20v8M245 20v8M249 20v8M253 21v6M257 20v8M261 20v8M265 20v8M269 20v8M273 20v8M277 19v10M281 20v8M285 20v8M289 18v12M293 19v10M297 20v8M301 19v10M305 19v10M309 19v10M313 19v10M317 20v8M321 18v12M325 18v12M329 18v12M333 19v10M337 19v10M341 18v12M345 18v12M349 19v10M353 18v12M357 17v14M361 18v12M365 17v14M369 17v14M373 17v14M377 17v14M381 17v14M385 17v14M389 17v14M393 16v16M397 16v16M401 16v16M405 16v16M409 15v18M413 15v18M417 16v16M421 15v18M425 15v18M429 15v18M433 15v18M437 14v20M441 15v18M445 15v18M449 14v20M453 13v22M457 14v20M461 16v16M465 5v38M469 3v42M473 5v38M477 8v32M481 8v32M485 11v26M489 8v32M493 9v30M497 9v30M501 10v28M505 13v22M509 10v28M513 9v30M517 10v28M521 10v28M525 12v24M529 10v28M533 10v28M537 10v28M541 12v24M545 12v24M549 14v20M553 13v22M557 11v26M561 12v24M565 12v24M569 15v18M573 14v20M577 13v22M581 13v22M585 13v22M589 13v22M593 14v20M597 15v18M601 15v18M605 15v18M609 15v18M613 15v18M617 17v14M621 17v14M625 17v14M629 17v14M633 17v14M637 18v12M641 18v12M645 19v10M649 19v10M653 19v10M657 18v12M661 19v10M665 20v8M669 20v8M673 19v10M677 19v10M681 20v8M685 20v8M689 20v8M693 20v8M697 20v8M701 21v6M705 21v6M709 21v6M713 21v6M717 21v6M721 21v6M725 21v6M729 21v6M733 22v4M737 22v4M741 22v4M745 22v4M749 22v4M753 22v4M757 22v4M761 22v4M765 22v4M769 22v4M773 22v4M777 23v2M781 23v2M785 23v2M789 23v2M793 23v2M797 23v2M801 23v2M805 23v2M809 23v2M813 23v2M817 23v2M821 23v2M825 23v2M829 23v2M833 23v2M837 23v2M841 23v2M845 23v2M849 23v2M853 23v2M857 23v2M861 23v2M865 23v2M869 23v2M873 23v2M877 23v2M881 23v2M885 23v2M889 23v2M893 23v2M897 23v2M901 23v2M905 23v2M909 23v2M913 23v2M917 23v2M921 23v2M925 23v2M929 23v2M933 23v2M937 23v2M941 23v2M945 23v2M949 23v2M953 23v2M957 23v2"/></svg></span>
-            <span class="duration"><b>00:00</b> / 00:04</span>
-          </button>
-        </div>
-      </section>
-
-      <section class="about section shell" id="about" aria-labelledby="about-title">
-
-        <div class="about-grid">
-          <div class="about-copy reveal">
-            <h2 id="about-title" class="display-title">Behind the edit<em>.</em></h2>
-            <p class="lead">
-              I’m a video editor with nearly five years of freelance and in-house experience,
-              working across drama, film, commercial, social media and branded content.
-            </p>
-            <p>
-              My work moves between the edit suite and production floor—from crafting trailers,
-              promos and episodic highlights to supporting camera, VTR and location sound teams.
-              I also build AI-assisted production workflows covering scripts, storyboards, visual
-              assets, video generation and the final edit.
-            </p>
-
-            <a class="text-link" href="#experience">My experience ↓</a>
-          </div>
-          <div class="behind reveal">
-            <div class="print">
-              <div class="frames" aria-hidden="true">
-                <img class="current" src="assets/images/hero-on-set.jpg" alt="" fetchpriority="high">
-                <img src="assets/images/role-video-editor.jpg" alt="">
-                <img src="assets/images/role-audioman.jpg" alt="">
-                <img src="assets/images/role-technical-crew.jpg" alt="">
-              </div>
-              <div class="slate">
-                <div class="take" aria-live="polite"><b>01</b> / 04 <span>On set</span></div>
-                <div class="stills" role="group" aria-label="Behind the scenes">
-                  <button aria-label="Previous photo">←</button>
-                  <button aria-label="Next photo">→</button>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      <section class="services section" id="services" aria-labelledby="services-title">
-        <div class="shell">
-
-          <div class="section-heading-row reveal">
-            <h2 id="services-title" class="display-title">What I do<em>.</em></h2>
-            <p>End-to-end creative and technical support, from set to final delivery.</p>
-          </div>
-
-          <div class="service-grid">
-            <article class="service-card reveal">
-              <img
-                src="assets/images/role-technical-crew.jpg"
-                alt="Muhammad working with camera equipment outdoors"
-                loading="lazy"
-              />
-              <div class="service-overlay">
-                <span>01</span>
-                <h3>Film technical crew</h3>
-                <p>VTR technical, camera support and on-set production operations.</p>
-              </div>
-            </article>
-
-            <article class="service-card reveal">
-              <img
-                src="assets/images/role-audioman.jpg"
-                alt="Muhammad monitoring production audio equipment"
-                loading="lazy"
-              />
-              <div class="service-overlay">
-                <span>02</span>
-                <h3>Production sound</h3>
-                <p>Location sound and audioman work for TVC, drama and digital content.</p>
-              </div>
-            </article>
-
-            <article class="service-card reveal">
-              <img
-                src="assets/images/role-video-editor.jpg"
-                alt="Muhammad editing video at a computer"
-                loading="lazy"
-              />
-              <div class="service-overlay">
-                <span>03</span>
-                <h3>Promo &amp; trailer editing</h3>
-                <p>Trailers, teasers, episodic highlights, daily clips and branded content.</p>
-              </div>
-            </article>
+            <button id="reel-full" type="button" aria-label="Watch showreel in full screen">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
+            </button>
           </div>
         </div>
       </section>
 
       <section class="section shell" id="drama" aria-labelledby="drama-title">
-        <h2 class="display-title reveal" id="drama-title">Drama credits<em>.</em></h2>
+        <h2 class="display-title reveal" id="drama-title">Featured drama</h2>
         <div class="filmstrip" role="group" aria-label="Drama projects"></div>
         <a class="text-link" href="https://drive.google.com/file/d/1L7cW5mY8dPAwIEedLo9PcW0_mny5ZAx7/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Watch the Ceraikan Aku Sekali Lagi teaser ↗</a>
       </section>
       <section class="projects section shell" id="work" aria-labelledby="projects-title">
 
         <div class="section-heading-row reveal">
-          <h2 id="projects-title" class="display-title">Selected work<em>.</em></h2>
-          <p>
-            Film sets, broadcast drama, short-form promotions and AI productions. Select a card
-            for credits and scope.
-          </p>
+          <h2 id="projects-title" class="display-title">Project archive</h2>
+
         </div>
 
         <div class="project-toolbar reveal">
           <div class="filters" role="group" aria-label="Filter projects">
             <button type="button" class="filter is-active" data-filter="all" aria-pressed="true">All</button>
             <button type="button" class="filter" data-filter="film" aria-pressed="false">Film</button>
-            <button type="button" class="filter" data-filter="ai" aria-pressed="false">AI content</button>
-            <button type="button" class="filter" data-filter="content" aria-pressed="false">Drama &amp; content</button>
-            <button type="button" class="filter" data-filter="shorts" aria-pressed="false">YouTube Shorts</button>
+            <button type="button" class="filter" data-filter="ai" aria-label="AI content" aria-pressed="false">AI<span> content</span></button>
+            <button type="button" class="filter" data-filter="content" aria-label="Drama and content" aria-pressed="false">Drama<span> &amp; content</span></button>
+            <button type="button" class="filter" data-filter="shorts" aria-label="YouTube Shorts" aria-pressed="false"><span>YouTube </span>Shorts</button>
           </div>
           <button class="filter preview-toggle" type="button" aria-pressed="true">Autoplay</button>
           <button class="filter view-mode" type="button" aria-pressed="false" aria-controls="project-grid">☰ &nbsp; List view</button>
@@ -274,7 +178,6 @@
         </div>
 
         <div class="project-grid" id="project-grid"></div>
-        <button class="button expand" aria-controls="project-grid" aria-expanded="false">View all projects</button>
       </section>
 
       <section id="studio" class="section studio" aria-labelledby="studio-title">
@@ -335,11 +238,101 @@
         </dialog>
       </section>
 
+      <section class="about section shell" id="about" aria-labelledby="about-title">
+
+        <div class="about-grid">
+          <div class="about-copy reveal">
+            <h2 id="about-title" class="display-title">Behind the edit</h2>
+            <p class="lead">
+              I’m a video editor with nearly five years of freelance and in-house experience,
+              working across drama, film, commercial, social media and branded content.
+            </p>
+            <p>
+              I cut trailers, promos and episodic highlights. On set, I support camera, VTR and location sound teams.
+              I also build AI-assisted production workflows covering scripts, storyboards, visual
+              assets, video generation and the final edit.
+            </p>
+
+            <a class="text-link" href="#experience">My experience ↓</a>
+          </div>
+          <div class="behind reveal">
+            <div class="print">
+              <div class="frames" aria-hidden="true">
+                <img class="current" src="assets/images/hero-on-set.jpg" alt="" loading="lazy">
+                <img src="assets/images/role-video-editor.jpg" alt="">
+                <img src="assets/images/role-audioman.jpg" alt="">
+                <img src="assets/images/role-technical-crew.jpg" alt="">
+              </div>
+              <div class="slate">
+                <div class="take" aria-live="polite"><b>01</b> / 04 <span>On set</span></div>
+                <div class="stills" role="group" aria-label="Behind the scenes">
+                  <button aria-label="Previous photo">←</button>
+                  <button aria-label="Next photo">→</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="services section" id="services" aria-labelledby="services-title">
+        <div class="shell">
+
+          <div class="section-heading-row reveal">
+            <h2 id="services-title" class="display-title">On set &amp; in post</h2>
+            <p>Camera support, location sound and editing for film, television and digital releases.</p>
+          </div>
+
+          <div class="service-grid">
+            <article class="service-card reveal">
+              <img
+                src="assets/images/role-technical-crew.jpg"
+                alt="Muhammad working with camera equipment outdoors"
+                loading="lazy"
+              />
+              <div class="service-overlay">
+                <span>01</span>
+                <h3>Film technical crew</h3>
+                <p>VTR technical, camera support and on-set production operations.</p>
+              </div>
+            </article>
+
+            <article class="service-card reveal">
+              <img
+                src="assets/images/role-audioman.jpg"
+                alt="Muhammad monitoring production audio equipment"
+                loading="lazy"
+              />
+              <div class="service-overlay">
+                <span>02</span>
+                <h3>Production sound</h3>
+                <p>Location sound and audioman work for TVC, drama and digital content.</p>
+              </div>
+            </article>
+
+            <article class="service-card reveal">
+              <img
+                src="assets/images/role-video-editor.jpg"
+                alt="Muhammad editing video at a computer"
+                loading="lazy"
+              />
+              <div class="service-overlay">
+                <span>03</span>
+                <h3>Promo &amp; trailer editing</h3>
+                <p>Trailers, teasers, episodic highlights, daily clips and branded content.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section class="section shell" id="experience" aria-labelledby="experience-title">
         <div class="career">
           <div class="reveal">
-            <h2 class="display-title" id="experience-title">Experience<em>.</em></h2>
+            <h2 class="display-title" id="experience-title">Experience</h2>
             <a class="text-link" href="assets/Muhammad-Muhaimin-Resume.pdf" target="_blank" rel="noopener">View resume ↗</a>
+            <img src="assets/images/muhaimin.png" class="career-photo" alt="Muhammad Muhaimin" loading="lazy">
           </div>
           <div class="reveal">
             <p class="eyebrow">2024 – Present</p>
@@ -372,7 +365,7 @@
       <section class="section shell" id="certificates" aria-labelledby="cert-title">
 
         <div class="section-heading-row reveal">
-          <h2 id="cert-title" class="display-title">AI certificates<em>.</em></h2>
+          <h2 id="cert-title" class="display-title">Certificates</h2>
           <p>Ministry of Digital, Malaysia<br>Completed <time datetime="2026-10-16">16 October 2026</time></p>
         </div>
         <div class="cert-grid">
@@ -446,7 +439,7 @@
       </div>
     </dialog>
 
-    <script src="script.js?v=toolloop" defer></script>
-    <script src="studio.js" defer></script>
+    <script src="script.js?v=cinema1" defer></script>
+    <script src="studio.js?v=cinema1" defer></script>
   </body>
 </html>
