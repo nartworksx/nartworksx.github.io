@@ -455,6 +455,11 @@ function openProject(index) {
   }
 }
 
+document.querySelectorAll("[data-ai-project]").forEach(button => {
+  const index = projects.findIndex(project => project.title === button.dataset.aiProject);
+  button.addEventListener("click", () => openProject(index));
+});
+
 function closeProject() {
   document.body.classList.remove("modal-open");
   if (typeof modal.close === "function") modal.close();
@@ -611,6 +616,7 @@ function installPreviews() {
   const nearby = new Set();
   const players = new Map();
   let active, hovered, focused, touched, frame;
+  let gesture, ignoreClick = false, releasedAt;
   let enabled = !reduced.matches && !navigator.connection?.saveData;
 
   // Keep a small window of decoded media instead of loading the whole gallery.
@@ -677,8 +683,8 @@ function installPreviews() {
     const blocked = document.hidden || !!document.querySelector("dialog[open], .site-nav.is-open");
     const explicit = touched || hovered || focused;
     const poster = explicit?.closest(".poster-track") ? explicit : null;
-    grid.toggleAttribute("data-held", !enabled || blocked || !!poster);
-    if (!enabled || blocked) {
+    grid.toggleAttribute("data-held", !enabled || blocked || !!poster || !!gesture?.dragging);
+    if (!enabled || blocked || gesture?.dragging) {
       stop();
       retain([]);
       return;
@@ -751,6 +757,8 @@ function installPreviews() {
   }, {rootMargin: "320px 0px"});
 
   function observeCards() {
+    gesture = releasedAt = null;
+    grid.removeAttribute("data-dragging");
     observer.disconnect();
     nearby.clear();
     hovered = focused = touched = null;
@@ -768,9 +776,64 @@ function installPreviews() {
   new MutationObserver(() => choose()).observe(document.body, {
     subtree:true, attributes:true, attributeFilter:["open", "aria-expanded"]
   });
+  // Scrub the existing CSS timeline so release continues from the same pixel.
+  grid.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    ignoreClick = false;
+    releasedAt = null;
+    const track = event.target.closest(".poster-track");
+    const animation = track?.getAnimations()[0];
+    if (!animation) return;
+    gesture = { id:event.pointerId, x:event.clientX, y:event.clientY, track, animation };
+  });
+  window.addEventListener("pointermove", event => {
+    const g = gesture;
+    if (!g || event.pointerId !== g.id) return;
+    const dx = event.clientX - g.x;
+    if (!g.dragging) {
+      const dy = event.clientY - g.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 7) return;
+      if (Math.abs(dy) > Math.abs(dx)) { gesture = null; return; }
+      grid.setPointerCapture(g.id);
+      g.dragging = true;
+      grid.setAttribute("data-dragging", "");
+      hovered = touched = focused = null;
+      choose();
+      const timing = g.animation.effect.getTiming();
+      g.duration = timing.duration;
+      g.start = g.animation.currentTime;
+      g.rate = (timing.direction === "reverse" ? 2 : -2) * g.duration / g.track.getBoundingClientRect().width;
+    }
+    const time = g.start + dx * g.rate;
+    g.animation.currentTime = ((time % g.duration) + g.duration) % g.duration;
+  }, { passive:true });
+  function endGesture(event) {
+    if (!gesture || event.pointerId !== gesture.id) return;
+    const dragged = gesture.dragging;
+    gesture = null;
+    if (!dragged) return;
+    grid.removeAttribute("data-dragging");
+    ignoreClick = true;
+    if (event.pointerType === "mouse") releasedAt = [event.clientX, event.clientY];
+    choose();
+  }
+  window.addEventListener("pointerup", endGesture);
+  window.addEventListener("pointercancel", endGesture);
+  grid.addEventListener("lostpointercapture", event => {
+    if (event.target === grid) endGesture(event);
+  });
+  // Moving cards underneath a stationary cursor can trigger pointerover on release.
+  grid.addEventListener("pointermove", event => {
+    if (!releasedAt || event.pointerType !== "mouse") return;
+    if (Math.hypot(event.clientX - releasedAt[0], event.clientY - releasedAt[1]) < 5) return;
+    releasedAt = null;
+    hovered = event.target.closest(selector);
+    choose();
+  });
+  grid.addEventListener("pointerleave", () => { releasedAt = null; });
   for (const area of [strip, grid]) {
     area.addEventListener("pointerover", event => {
-      if (event.pointerType !== "mouse") return;
+      if (event.pointerType !== "mouse" || gesture || (area === grid && releasedAt)) return;
       const card = event.target.closest(selector);
       if (card && card !== hovered) { touched = null; hovered = card; choose(); }
     });
@@ -797,6 +860,7 @@ function installPreviews() {
     area.addEventListener("focusout", () => { focused = null; schedule(); });
   }
   grid.addEventListener("click", event => {
+    if (ignoreClick && event.detail) return;
     const card = event.target.closest(".project-card");
     if (!card) return;
     const touch = event.pointerType === "touch" || event.pointerType === "pen" ||

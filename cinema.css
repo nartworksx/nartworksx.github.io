@@ -245,7 +245,11 @@
   width:calc(100cqw / min(var(--slots),var(--count)) - var(--gutter));
   margin-right:var(--gutter);
 }
-.poster-track .project-open { touch-action:manipulation; }
+.poster-track, #project-grid .poster-track .project-open {
+  touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; cursor:grab;
+}
+.poster-track img { -webkit-user-drag:none; }
+#project-grid[data-dragging], #project-grid[data-dragging] * { cursor:grabbing; }
 @keyframes poster-run { to { transform:translate3d(-50%,0,0); } }
 @media (max-width:1100px) {
   #project-grid.moving:not(.listing) { --slots:4.5; }
@@ -256,11 +260,28 @@
 @media (max-width:560px) {
   #project-grid.moving:not(.listing) { --slots:2.35; }
 }
-@media (hover:none), (pointer:coarse) {
-  .has-tracks:has(.preview-toggle[aria-pressed=true]) .archive-hint {
-    display:block; margin:14px 0 -10px; color:var(--muted); font-size:13px;
-  }
+.has-tracks:has(.preview-toggle[aria-pressed=true]) .archive-hint {
+  display:block; margin:14px 0 -10px; color:var(--muted); font-size:clamp(11px,3vw,13px);
 }
+.archive-hint span:last-child { display:none; }
+@media (hover:none), (pointer:coarse) {
+  .archive-hint span:first-child { display:none; }
+  .archive-hint span:last-child { display:inline; }
+}
+
+#ai-work { margin-top:clamp(60px,7vw,110px); scroll-margin-top:calc(var(--header-height) + 32px); }
+#ai-title::before { content:"04B   /   Selected projects"; }
+.ai-cuts { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(18px,2vw,36px); margin-top:34px; }
+.ai-cuts article { position:relative; }
+.ai-cuts img { width:100%; aspect-ratio:16/9; object-fit:cover; display:block; }
+.ai-cuts small { display:block; margin:20px 0 8px; color:var(--accent); font:600 12px monospace; text-transform:uppercase; letter-spacing:.1em; }
+.ai-cuts h4 { margin:0; font-size:clamp(20px,1.7vw,30px); letter-spacing:-.04em; }
+.ai-cuts button { padding:0; color:inherit; font:inherit; letter-spacing:inherit; background:none; border:0; cursor:pointer; text-align:left; }
+.ai-cuts button::after { content:" ↗"; color:var(--accent); }
+.ai-cuts button::before { content:""; position:absolute; inset:0; }
+.ai-cuts button:is(:hover,:focus-visible) { color:var(--accent); }
+.ai-cuts p { color:var(--muted); line-height:1.6; margin:12px 0 0; }
+@media(max-width:780px) { .ai-cuts { grid-template-columns:1fr; gap:36px; } }
 
 /* Studio, biography and closing credits */
 .studio { --lilac:#ff885e; background:radial-gradient(ellipse at 74% 42%,#63230855,transparent 56%),#0b0908; }
