@@ -330,15 +330,21 @@ button {
 }
 
 .tool-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 9px;
+  display: grid;
+  grid-template-columns: repeat(11, 36px);
+  gap: 14px;
   margin: 35px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .tool-list li { display:grid; place-items:center; }
+.tool-list img { display:block; object-fit:contain; }
+.tool-list img:is([alt="OpenArt"],[alt="ElevenLabs"],[alt="CapCut"]) { border-radius:8px; }
+.career > div:last-child { container-type:inline-size; }
+@container (max-width: 535px) {
+  .tool-list { grid-template-columns:repeat(6,36px); gap:clamp(7px, 4cqw, 18px); }
+}
 
 .services {
   background: #0d0d0d;
@@ -1536,7 +1542,6 @@ button {
 .career .text-link,.career .tool-list { margin-top:22px; }
 .career p:not(.eyebrow) { color:var(--muted); }
 .career p+h3 { margin-top:32px; }
-.tool-list { gap:18px; }
 .certificate span { color:var(--accent); }
 @media(max-width:1040px) {
   .site-nav { gap:16px; }
