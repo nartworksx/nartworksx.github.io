@@ -5,35 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Muhammad Muhaimin — video editor, videographer, production sound and film technical crew based in Selangor, Malaysia."
+      content="Explore Muhammad Muhaimin’s Malaysian film and TV edits, AI films and EditorLab MY Studio. Watch the showreel and compare shots in the editing room."
     />
     <meta name="theme-color" content="#0b0b0c" />
-    <meta property="og:title" content="Muhammad Muhaimin — Film & Video Portfolio" />
+    <meta property="og:title" content="NARTWORKS 2.0 — Muhammad Muhaimin" />
     <meta
       property="og:description"
       content="Selected film, drama, branded content and AI-assisted production work."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="assets/images/hero-on-set.jpg" />
-    <title>Muhammad Muhaimin — Film &amp; Video Portfolio</title>
+    <link rel="canonical" href="https://nartworksx.github.io/">
+    <meta property="og:url" content="https://nartworksx.github.io/">
+    <meta property="og:image" content="https://nartworksx.github.io/assets/edition/share.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="NARTWORKS 2.0 — Muhammad Muhaimin, film editor and AI filmmaker">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>NARTWORKS 2.0 | Muhammad Muhaimin — Film Editor, AI Filmmaker &amp; Creative Developer</title>
     <link rel="icon" type="image/png" href="assets/images/nartworks-logo.png" />
     <link rel="preload" href="assets/images/nartworks-logo.png" as="image" />
     <link rel="stylesheet" href="styles.css?v=cinema1" />
     <link rel="stylesheet" href="studio.css">
     <link rel="stylesheet" href="cinema.css?v=swipeai">
     <link rel="stylesheet" href="intro.css?v=assemble" />
+    <link rel="stylesheet" href="edition.css?v=20">
     <script>
       if ((!location.hash || location.hash === "#intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("intro-pending");
       }
     </script>
-    <script src="intro.js?v=studio" defer></script>
+    <script src="intro.js?v=20" defer></script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Muhammad Muhaimin",
-        "jobTitle": "Video Editor, Videographer and Production Sound Crew",
+        "jobTitle": "Film and Video Editor, AI Filmmaker and Creative Developer",
+        "url": "https://nartworksx.github.io/",
         "email": "mailto:nartworksx@gmail.com",
         "telephone": "+60168582124",
         "address": {
@@ -52,6 +60,7 @@
   <body id="top">
     <dialog id="editor-intro" aria-label="Nartworks Studios">
       <button class="intro-stage" type="button" aria-label="Skip intro" autofocus>
+        <span class="skip-copy">Skip intro →</span>
         <span class="intro-mark">
           <img src="assets/images/nartworks-logo.png" width="500" height="500" alt="" fetchpriority="high" />
           <svg class="ink-lines" viewBox="0 0 500 500" aria-hidden="true">
@@ -92,7 +101,7 @@
     <header class="site-header">
       <a class="brand" href="#top" aria-label="Muhammad Muhaimin, home">
         <img src="assets/images/nartworks-logo.png" alt="" width="54" height="54" />
-        <span>NARTWORKS</span>
+        <span>NARTWORKS <b>2.0</b></span>
       </a>
 
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
@@ -102,13 +111,14 @@
 
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
         <a href="#top">Home</a>
-        <a href="#drama">Drama</a>
         <a href="#work">Work</a>
+        <a href="#lab">AI Lab</a>
         <a href="#studio">Studio</a>
         <a href="#about">About</a>
         <a href="#experience">Experience</a>
         <a href="#contact">Contact</a>
       </nav>
+      <button type="button" id="language" aria-label="Bahasa Melayu">BM</button>
       <a class="resume-top" href="assets/Muhammad-Muhaimin-Resume.pdf" download>Download resume <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
     </header>
 
@@ -116,14 +126,16 @@
       <section class="cinema" aria-labelledby="hero-title">
         <video id="home-reel" muted loop playsinline preload="none" aria-label="Muhammad Muhaimin showreel" poster="assets/images/reel-cover.jpg?v=cut24"></video>
         <div class="cinema-title shell">
-          <p class="credit-line">Film &amp; video editor <span></span> Malaysia</p>
+          <p class="credit-line">Film &amp; video editor <span></span> AI filmmaker <span></span> Creative developer</p>
           <h1 id="hero-title">Muhammad <em>Muhaimin</em></h1>
+          <p class="manifesto">I edit stories, create worlds with AI, and build tools for creators.</p>
           <div class="cinema-links">
             <a href="#work">Explore work <span aria-hidden="true">↓</span></a>
             <a href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
           </div>
         </div>
         <div class="transport shell">
+          <button id="cue" type="button"><small></small><b></b><span>↗</span></button>
           <div class="reel-progress">
             <div aria-hidden="true"></div>
             <input id="reel-seek" type="range" min="0" max="24" step="0.05" value="0" aria-label="Seek showreel">
@@ -142,6 +154,7 @@
                   <span>Unmute</span>
                 </button>
             <select id="reel-quality" aria-label="Showreel quality">
+                  <option value="auto">Auto</option>
                   <option value="assets/showreel-1080p.mp4?v=beat48">1080p</option>
                   <option value="assets/showreel.mp4?v=beat48">540p</option>
                 </select>
@@ -152,6 +165,12 @@
         </div>
       </section>
 
+      <aside class="partners shell reveal" aria-label="Selected production and brand credits">
+        <small>Selected credits</small>
+        <button data-credit="Bunga Salju"><img src="assets/edition/astro.png" alt="Astro"></button>
+        <button data-credit="Stesen Cinta: BHPetrol"><img src="assets/edition/bhp.png" alt="BHPetrol"></button>
+        <button data-credit="Jaecoo"><img src="assets/edition/jaecoo.png" alt="Omoda Jaecoo"></button>
+      </aside>
       <section class="section shell" id="drama" aria-labelledby="drama-title">
         <h2 class="display-title reveal" id="drama-title">Featured drama</h2>
         <div class="filmstrip" role="group" aria-label="Drama projects"></div>
@@ -181,6 +200,29 @@
         <div class="project-grid" id="project-grid"></div>
       </section>
 
+      <section class="section shell" id="lab" aria-labelledby="lab-heading">
+        <h2 class="display-title reveal" id="lab-heading">AI Creative Lab</h2>
+        <div class="cutroom reveal">
+          <div class="monitor">
+            <img id="rush" loading="lazy" src="assets/edition/sequence.webp" alt="">
+            <img id="graded" hidden loading="lazy" src="assets/edition/grade.webp" alt="">
+            <video id="scene" hidden playsinline muted controls preload="none" src="assets/previews/saat-cinta-tergadai.mp4"></video>
+            <div id="wipe" hidden><span>Before</span><span>After</span><i>↔</i>
+              <input type="range" min="0" max="100" value="50" aria-label="Compare source with showreel">
+            </div>
+          </div>
+          <div class="notes">
+            <small>Saat Cinta Tergadai</small>
+            <h3></h3><p></p>
+            <button id="swap" type="button" hidden></button>
+            <button id="advance" type="button"></button>
+          </div>
+        </div>
+        <div class="steps" role="group" aria-label="Production stages"></div>
+        <div class="studies">
+          <h3>Case studies</h3>
+        </div>
+      </section>
       <section id="studio" class="section studio" aria-labelledby="studio-title">
         <div class="shell">
           <div class="studio-grid">
@@ -358,10 +400,13 @@
             <img src="assets/images/muhaimin.png" class="career-photo" alt="Muhammad Muhaimin" loading="lazy">
           </div>
           <div class="reveal">
+            <div class="history">
             <p class="eyebrow">2024 – Present</p>
             <h3>MetroWealth Sdn Bhd</h3>
             <p>Video Editor &amp; AI Video Editor · Technical Crew</p>
             <p>I edit trailers and episode highlights, storyboard AI sequences and maintain character continuity. On set, I handle video playback and support camera and sound teams.</p>
+            </div>
+            <div class="milestones"></div>
             <h3 class="tools-heading">Software &amp; tools
               <button type="button" id="tools-motion" aria-label="Pause scrolling icons" hidden>Ⅱ</button>
             </h3>
@@ -462,7 +507,9 @@
       </div>
     </dialog>
 
-    <script src="script.js?v=swipeai" defer></script>
-    <script src="studio.js?v=cinema1" defer></script>
+    <script src="language.js?v=20" defer></script>
+    <script src="script.js?v=20" defer></script>
+    <script src="studio.js?v=20" defer></script>
+    <script src="edition.js?v=20" defer></script>
   </body>
 </html>

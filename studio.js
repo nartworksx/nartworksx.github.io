@@ -25,7 +25,7 @@
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
         screen.animate([{ opacity:.55, transform:"scale(1.02)" }, { opacity:1, transform:"scale(1)" }], {duration:240});
       }
-      get(".studio-caption").textContent = captions[id];
+      get(".studio-caption").textContent = translate(captions[id]);
     });
   }
   function openViewer(video) {
@@ -181,7 +181,7 @@
       if (id !== sample) return;
       pair = result;
       seek.max = pair[0].duration;
-      note.textContent = "Switch between Before and After as you listen. " + hints[id];
+      note.textContent = (bm ? "Tukar antara Sebelum dan Selepas. " : "Switch between Before and After as you listen. ") + translate(hints[id]);
       measure();
     } catch {
       buffers.delete(id);

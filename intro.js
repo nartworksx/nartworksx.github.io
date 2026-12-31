@@ -85,5 +85,10 @@
     else if (dialog.open) finish();
   });
   reduced.addEventListener("change", () => { if (dialog.open) finish(); });
-  if ((!location.hash || location.hash === "#intro") && !reduced.matches && scrollY === 0) play();
+  let seen = false;
+  try {
+    seen = localStorage.getItem("nart-intro") === "seen";
+    if (!location.hash || location.hash === "#intro") localStorage.setItem("nart-intro","seen");
+  } catch {}
+  if ((!location.hash && !seen || location.hash === "#intro") && !reduced.matches && scrollY === 0) play();
 })();

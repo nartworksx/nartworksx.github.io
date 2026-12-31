@@ -1,4 +1,12 @@
-# Muhammad Muhaimin — Portfolio Website
+# NARTWORKS 2.0 — Muhammad Muhaimin
+
+The live site is [nartworksx.github.io](https://nartworksx.github.io/). Use `?lang=ms` for Malay, `#lab` for the interactive breakdown and `#intro` to replay the opening.
+
+The cut list in `edition.js` follows the 24-second master. Update these in points and both MP4 renditions together. Lab comparisons use project clips and corresponding frames from the reel. The storyboard and prompt illustrate the sequence.
+
+Opening a project sends a local `project_view` event to `window.dataLayer` with the `project_title` field. No analytics provider is loaded. The event records opening details rather than watching an entire video.
+
+Selected project logos come from [Astro](https://www.astro.com.my/), [BHPetrol](https://www.bhpetrol.com.my/) and [Omoda Jaecoo](https://www.jaecoo.com.my/). These credits link to individual projects.
 
 A responsive, single-page portfolio built for GitHub Pages. The site is based on the content and visual identity of the original Canva portfolio, with improved navigation, project filtering, mobile layouts and accessible project detail dialogs.
 

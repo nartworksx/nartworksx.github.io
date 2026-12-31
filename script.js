@@ -320,6 +320,10 @@ const projects = [
   }
 ];
 
+if (bm) for (const project of projects) {
+  project.categoryLabel = translate(project.categoryLabel);
+  project.meta = translate(project.meta);
+}
 const grid = document.querySelector("#project-grid");
 const filters = [...document.querySelectorAll("[data-filter]")];
 const projectCount = document.querySelector("#project-count");
@@ -414,6 +418,7 @@ function renderProjects(filter = currentFilter) {
 
 function openProject(index) {
   const project = projects[index];
+  document.dispatchEvent(new CustomEvent("project-view", {detail:project.title}));
   modalCategory.textContent = project.categoryLabel;
   modalTitle.textContent = project.title;
   modalMeta.textContent = project.meta;
@@ -447,6 +452,7 @@ function openProject(index) {
   }
 
   modal.scrollTop = 0;
+  localise(modal);
   document.body.classList.add("modal-open");
   if (typeof modal.showModal === "function") {
     modal.showModal();
@@ -534,6 +540,7 @@ viewMode.addEventListener("click", () => {
   const listing = grid.classList.toggle("listing");
   viewMode.setAttribute("aria-pressed", String(listing));
   viewMode.innerHTML = listing ? "▦ &nbsp; Grid view" : "☰ &nbsp; List view";
+  localise(viewMode);
   renderProjects();
 });
 archiveMotion.addEventListener("change", () => renderProjects());
@@ -554,7 +561,7 @@ function stepScene(delta) {
   scene = (scene + delta + frames.length) % frames.length;
   frames[scene].classList.add("current");
   document.querySelector(".take b").textContent = String(scene + 1).padStart(2, "0");
-  document.querySelector(".take span").textContent = captions[scene];
+  document.querySelector(".take span").textContent = translate(captions[scene]);
 }
 document.querySelectorAll(".stills button").forEach((button, index) => {
   button.addEventListener("click", () => stepScene(index ? 1 : -1));
@@ -580,6 +587,7 @@ for (const title of ["Ceraikan Aku Sekali Lagi", "Bunga Salju", "Dendam Seorang 
   button.type = "button";
   const image = new Image();
   image.alt = "";
+  image.loading = "lazy";
   image.src = project.image;
   button.append(image);
   button.setAttribute("aria-label", "View " + project.title);
@@ -908,6 +916,7 @@ const fullScreen = document.querySelector("#reel-full");
 let progressFrame;
 function drawReelTime() {
   const seconds = reel.currentTime;
+  window.updateCue?.(seconds);
   const label = "00:" + String(Math.floor(seconds)).padStart(2, "0");
   if (elapsed.textContent !== label) {
     elapsed.textContent = label;
@@ -953,8 +962,13 @@ let visibleReel = false;
 let wantsPlayback = !motion.matches && !navigator.connection?.saveData;
 let suspended = false;
 
-if (navigator.connection?.saveData) quality.selectedIndex = 1;
-reel.src = quality.value;
+const connection = navigator.connection;
+function preferredSource() {
+  const limited = connection?.saveData || /2g|3g/.test(connection?.effectiveType) ||
+    (connection?.downlink > 0 && connection.downlink < 5);
+  return quality.value === "auto" ? quality.options[limited ? 2 : 1].value : quality.value;
+}
+reel.src = preferredSource();
 
 function playReel() {
   reel.play().catch(error => {
@@ -987,17 +1001,31 @@ reel.addEventListener("pause", () => {
   if (!suspended && reel.paused) wantsPlayback = false;
   suspended = false;
 });
-quality.addEventListener("change", () => {
+function switchReel(source) {
+  if (reel.getAttribute("src") === source) return;
   const position = reel.currentTime;
   const resume = !reel.paused;
-  reel.src = quality.value;
+  reel.src = source;
   reel.currentTime = position;
   if (resume) playReel();
+}
+quality.addEventListener("change", () => switchReel(preferredSource()));
+connection?.addEventListener("change", () => {
+  if (quality.value === "auto" && preferredSource() === quality.options[2].value) switchReel(preferredSource());
 });
+let buffering;
+reel.addEventListener("waiting", () => {
+  clearTimeout(buffering);
+  buffering = setTimeout(() => {
+    if (quality.value === "auto" && !reel.paused && !reel.seeking && reel.readyState < 3)
+      switchReel(quality.options[2].value);
+  }, 1600);
+});
+reel.addEventListener("playing", () => clearTimeout(buffering));
 
 function showSoundState() {
   const muted = reel.muted || reel.volume === 0;
-  soundToggle.querySelector("span").textContent = muted ? "Unmute" : "Mute";
+  soundToggle.querySelector("span").textContent = bm ? (muted ? "Bunyi" : "Senyap") : (muted ? "Unmute" : "Mute");
   soundToggle.setAttribute("aria-label", muted ? "Unmute showreel" : "Mute showreel");
   soundToggle.classList.toggle("muted", muted);
 }
