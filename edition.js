@@ -78,13 +78,72 @@
     ["Edit","Sunting","Before & after","Sebelum & selepas",
       "Drag the divider to compare the earlier J&S cut with the final showreel. Notice how the wider frame draws your eye to his face and the arc of light.",
       "Seret garisan untuk membandingkan suntingan awal J&S dengan showreel akhir. Perhatikan bagaimana bingkai lebar menonjolkan wajahnya dan lengkungan cahaya."],
-    ["Play","Tonton","Watch the scene","Tonton babak",
-      "Watch the six-second excerpt from J&S Surprise Video. The street appears just as the last glow of the portal disappears.",
-      "Tonton petikan enam saat daripada J&S Surprise Video. Jalan itu muncul sebaik sahaja cahaya terakhir portal lenyap."]
+    ["Play","Tonton","Full film","Video penuh",
+      "J&S Surprise Video · 02:26 · Stereo",
+      "J&S Surprise Video · 02:26 · Stereo"]
   ];
   const scene = get("#scene"), wipe = get("#wipe"), rush = get("#rush"), graded = get("#graded");
   const advance = get("#advance"), stepsBar = get(".steps");
   const swap = get("#swap");
+  const watch = get("#watch-js"), options = get("#film-options"), resolution = get("#film-quality");
+  options.querySelector("span").textContent = t("Quality","Kualiti");
+  const auto = resolution.options[0];
+  function watchLabel() {
+    const label = scene.paused
+      ? (scene.currentTime && !scene.ended ? t("Resume film","Sambung video") : t("Watch full film","Tonton video penuh"))
+      : t("Pause film","Jeda video");
+    watch.textContent = (scene.paused ? "▶  " : "Ⅱ  ") + label + "  ·  02:26";
+  }
+  watchLabel();
+  watch.onclick = () => {
+    if (scene.paused) showStep(5);
+    else scene.pause();
+  };
+  function playFilm() {
+    scene.play().catch(error => {
+      if (error.name === "NotAllowedError" && !scene.muted) {
+        scene.muted = true;
+        scene.play().catch(watchLabel);
+      }
+    });
+  }
+  function loadFilm(height) {
+    const url = "assets/watch/js-" + height + ".mp4";
+    auto.textContent = resolution.value === "auto" ? "Auto · " + height + "p" : "Auto";
+    if (scene.getAttribute("src") === url && !scene.error) return;
+    const at = scene.ended ? 0 : scene.currentTime;
+    const playing = !scene.paused;
+    scene.src = url;
+    scene.preload = "metadata";
+    if (at) scene.currentTime = at;
+    if (playing) playFilm();
+  }
+  function chooseFilm() {
+    const net = navigator.connection;
+    const limited = net?.saveData || /2g|3g/.test(net?.effectiveType);
+    loadFilm(resolution.value === "auto" ? (limited ? 720 : 1080) : resolution.value);
+  }
+  resolution.onchange = chooseFilm;
+  let stall;
+  scene.addEventListener("waiting", () => {
+    clearTimeout(stall);
+    stall = setTimeout(() => {
+      if (resolution.value === "auto" && !scene.paused && scene.readyState < 3 && !scene.seeking)
+        loadFilm(720);
+    }, 2500);
+  });
+  for (const event of ["playing","pause","ended"]) scene.addEventListener(event, () => {
+    clearTimeout(stall);
+    watchLabel();
+  });
+  scene.addEventListener("error", () => {
+    if (resolution.value === "auto" && scene.src.endsWith("js-1080.mp4") && !scene.hidden) {
+      loadFilm(720);
+      playFilm();
+    } else if (!scene.hidden) {
+      get(".notes p").textContent = t("Playback failed. Choose another quality or retry.","Video gagal dimainkan. Tukar kualiti atau cuba lagi.");
+    }
+  });
   let door = false;
   function compare() {
     rush.src = door ? "assets/edition/door.webp" : "assets/edition/js-source.webp";
@@ -110,13 +169,15 @@
     rush.src = i < 3 ? "assets/edition/js-board.webp" : "assets/edition/js-source.webp";
     rush.dataset.stage = i;
     scene.hidden = i!==5;
+    options.hidden = i!==5;
     graded.hidden = wipe.hidden = i!==4;
     if(i===4) {door=false;compare()}
     if (i===5) {
-      if (scene.getBoundingClientRect().top < header.offsetHeight)
+      const bounds = scene.getBoundingClientRect();
+      if (bounds.top < header.offsetHeight || bounds.bottom > innerHeight)
         scene.scrollIntoView({block:"center",behavior:"instant"});
-      scene.currentTime = 0;
-      scene.play().catch(()=>{});
+      if (!scene.hasAttribute("src") || scene.error) chooseFilm();
+      playFilm();
     }
     else scene.pause();
   }
