@@ -61,35 +61,36 @@
     }
   };
 
+  const featured = get(".notes small").textContent;
   const steps = [
-    ["Idea","Idea","A nightmare on trial","Mimpi di mahkamah",
-      "How do you show that a courtroom is only a dream? Follow the cut in Saat Cinta Tergadai, from a laughing judge to a woman waking in bed.",
-      "Bagaimana nak tunjukkan mahkamah itu cuma mimpi? Ikuti babak Saat Cinta Tergadai daripada gelak hakim hingga seorang wanita tersedar di katil."],
-    ["Script","Skrip","Two beats","Dua detik",
-      "Scene breakdown · A judge leans forward, laughing. Cut to a sleeping face. Her eyes snap open. The audience discovers the dream at the same moment she does.",
-      "Pecahan babak · Hakim menunduk sambil ketawa. Potong ke wajah yang sedang tidur. Matanya terbuka. Penonton sedar itu mimpi serentak dengannya."],
+    ["Idea","Idea","Through the portal","Merentas portal",
+      "For this wedding surprise, I wanted a familiar face in an impossible situation. A ring of fire opens behind him. Where will he land?",
+      "Untuk kejutan perkahwinan ini, saya letakkan wajah yang dikenali dalam dunia fantasi. Lingkaran api terbuka di belakangnya. Di mana dia akan mendarat?"],
+    ["Script","Skrip","A change of place","Bertukar dunia",
+      "Scene breakdown · He turns, reaches out and falls through a golden portal. The light fades from his face. Cut wide to a street lined with wooden shops.",
+      "Pecahan babak · Dia berpaling, menghulurkan tangan lalu terjatuh ke dalam portal keemasan. Cahaya di wajahnya pudar. Potong ke syot luas deretan kedai kayu."],
     ["Board","Papan cerita","Six frames","Enam bingkai",
-      "A storyboard reconstructed from the edit. Read left to right. The warm, crowded courtroom gives way to a cold close-up. The last shot reveals the bedroom.",
-      "Papan cerita dibina semula daripada suntingan. Baca dari kiri ke kanan. Suasana hangat mahkamah bertukar kepada syot dekat bernada sejuk. Syot akhir menunjukkan bilik tidur."],
-    ["Prompt","Arahan","Direct the light","Arah cahaya",
-      "Illustrative prompt · Tight close-up of a woman waking in a dark bedroom. Blue side light catches a tear. Hold the camera still as her eyes open.",
-      "Contoh arahan · Syot dekat wanita terjaga dalam bilik gelap. Cahaya biru dari sisi menyinari air mata. Kamera kekal pegun ketika matanya terbuka."],
+      "A storyboard reconstructed from the edit. Read left to right. Follow his outstretched hand as the sparks grow brighter, then look for the cut to the street.",
+      "Papan cerita dibina semula daripada suntingan. Baca dari kiri ke kanan. Ikuti gerak tangannya ketika percikan api semakin terang hingga babak beralih ke jalan."],
+    ["Prompt","Arahan","Light the portal","Cahaya portal",
+      "Illustrative prompt · A man in a dark jacket reaches towards the camera. A golden portal spins behind him. Sparks light the edges of his sleeves. Keep his face in focus.",
+      "Contoh arahan · Seorang lelaki berjaket gelap menghulurkan tangan ke arah kamera. Portal keemasan berputar di belakangnya. Percikan api menerangi lengan jaket. Kekalkan fokus pada wajahnya."],
     ["Edit","Sunting","Before & after","Sebelum & selepas",
-      "Drag the divider to compare the AI drama preview with the final showreel frame. Watch the framing, shadow detail and colour.",
-      "Seret garisan untuk membandingkan pratonton drama AI dengan bingkai akhir showreel. Lihat komposisi, perincian bayang dan warna."],
+      "Drag the divider to compare the earlier J&S cut with the final showreel. Notice how the wider frame draws your eye to his face and the arc of light.",
+      "Seret garisan untuk membandingkan suntingan awal J&S dengan showreel akhir. Perhatikan bagaimana bingkai lebar menonjolkan wajahnya dan lengkungan cahaya."],
     ["Play","Tonton","Watch the scene","Tonton babak",
-      "See how a single cut connects the courtroom and bedroom. This is an excerpt from the finished drama.",
-      "Lihat bagaimana satu potongan menghubungkan mahkamah dan bilik tidur. Ini petikan drama yang sudah siap."]
+      "Watch the six-second excerpt from J&S Surprise Video. The street appears just as the last glow of the portal disappears.",
+      "Tonton petikan enam saat daripada J&S Surprise Video. Jalan itu muncul sebaik sahaja cahaya terakhir portal lenyap."]
   ];
   const scene = get("#scene"), wipe = get("#wipe"), rush = get("#rush"), graded = get("#graded");
   const advance = get("#advance"), stepsBar = get(".steps");
   const swap = get("#swap");
   let door = false;
   function compare() {
-    rush.src = door ? "assets/edition/door.webp" : "assets/edition/source.webp";
-    graded.src = door ? "assets/edition/door-cut.webp" : "assets/edition/grade.webp";
-    swap.textContent = door ? "↔ Saat Cinta Tergadai" : "↔ Syahmie";
-    get(".notes small").textContent = door ? "Semua Perempuan Pandang Syahmie!" : "Saat Cinta Tergadai";
+    rush.src = door ? "assets/edition/door.webp" : "assets/edition/js-source.webp";
+    graded.src = door ? "assets/edition/door-cut.webp" : "assets/edition/js-cut.webp";
+    swap.textContent = door ? "↔ " + featured : "↔ Syahmie";
+    get(".notes small").textContent = door ? "Semua Perempuan Pandang Syahmie!" : featured;
     get(".notes p").textContent = door
       ? t("Drag to compare the Syahmie source clip and the final showreel crop. Notice the space above the doorway.","Seret untuk bandingkan klip sumber Syahmie dengan bingkai showreel. Perhatikan ruang di atas pintu.")
       : steps[4][bm?5:4];
@@ -99,14 +100,14 @@
   function showStep(i) {
     stage = i;
     swap.hidden = i!==4;
-    get(".notes small").textContent = "Saat Cinta Tergadai";
+    get(".notes small").textContent = featured;
     const data = steps[i];
     get(".notes h3").textContent = data[bm?3:2];
     get(".notes p").textContent = data[bm?5:4];
     advance.textContent = i===5 ? t("Project details ↗","Butiran projek ↗") : t("Next","Seterusnya")+" / "+steps[i+1][bm?1:0]+" →";
     [...stepsBar.children].forEach((b,j)=>b.setAttribute("aria-pressed", String(i===j)));
     rush.hidden = i===5;
-    rush.src = "assets/edition/"+["sequence","sequence","sequence","source","source","source"][i]+".webp";
+    rush.src = i < 3 ? "assets/edition/js-board.webp" : "assets/edition/js-source.webp";
     rush.dataset.stage = i;
     scene.hidden = i!==5;
     graded.hidden = wipe.hidden = i!==4;
@@ -126,7 +127,7 @@
     stepsBar.append(b);
   });
   showStep(0);
-  advance.onclick=()=>stage===5 ? openProject(project("Saat Cinta Tergadai")) : showStep(stage+1);
+  advance.onclick=()=>stage===5 ? openProject(project(featured)) : showStep(stage+1);
   wipe.querySelector("input").oninput = e=>get(".monitor").style.setProperty("--split",e.target.value+"%");
 
   const studies = [
@@ -141,11 +142,11 @@
       "I handled video playback and assisted the camera team as third assistant camera. In post, I cut material for both the film and its soundtrack.",
       "Saya mengendalikan main balik video dan bertugas sebagai pembantu kamera ketiga. Dalam pascaproduksi saya menyunting bahan promosi filem dan lagu tema.",
       "Promotional and soundtrack edits for the November 2024 release.","Suntingan promosi dan lagu tema untuk tayangan November 2024."],
-    ["J&S Surprise Video",
-      "Give a wedding surprise the scale of a fantasy adventure.","Bawakan suasana pengembaraan fantasi ke dalam kejutan perkahwinan.",
-      "I used AI for the script and storyboard, generated wardrobe, props and settings, then cut the flight through a glowing portal into a street scene.",
-      "Saya gunakan AI untuk skrip dan papan cerita, jana pakaian, prop dan lokasi, kemudian sambungkan penerbangan melalui portal bercahaya ke babak jalanan.",
-      "A finished wedding film for the couple.","Filem perkahwinan untuk pasangan pengantin."]
+    ["Saat Cinta Tergadai",
+      "Reveal that the courtroom scene is a nightmare.","Dedahkan bahawa babak mahkamah itu mimpi ngeri.",
+      "I used AI to develop the script, storyboard and shots. I cut from the laughing judge to a close-up of a woman waking up.",
+      "Saya menggunakan AI untuk membina skrip, papan cerita dan syot. Saya potong daripada hakim yang ketawa ke syot dekat wajah wanita yang tersedar.",
+      "An AI drama for YouTube.","Drama AI untuk YouTube."]
   ];
   for (const data of studies) {
     const details = document.createElement("details");

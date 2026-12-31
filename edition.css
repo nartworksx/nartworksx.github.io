@@ -24,6 +24,7 @@
 .monitor {position:relative;align-self:center;overflow:hidden;aspect-ratio:16/9;--split:50%;background:#000}
 .monitor img,.monitor video,#wipe,#wipe input {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .monitor [hidden] {display:none}
+#scene {object-fit:contain}
 #rush[data-stage="0"] {object-fit:fill;transform:scale(3,2);transform-origin:0 0}
 #rush[data-stage="1"] {object-fit:fill;transform:scale(3,2);transform-origin:100% 100%}
 #rush[data-stage="2"] {object-fit:contain}

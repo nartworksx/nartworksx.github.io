@@ -28,7 +28,7 @@
     <link rel="stylesheet" href="studio.css">
     <link rel="stylesheet" href="cinema.css?v=swipeai">
     <link rel="stylesheet" href="intro.css?v=assemble" />
-    <link rel="stylesheet" href="edition.css?v=20">
+    <link rel="stylesheet" href="edition.css?v=js21">
     <script>
       if ((!location.hash || location.hash === "#intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("intro-pending");
@@ -204,15 +204,15 @@
         <h2 class="display-title reveal" id="lab-heading">AI Creative Lab</h2>
         <div class="cutroom reveal">
           <div class="monitor">
-            <img id="rush" loading="lazy" src="assets/edition/sequence.webp" alt="">
-            <img id="graded" hidden loading="lazy" src="assets/edition/grade.webp" alt="">
-            <video id="scene" hidden playsinline muted controls preload="none" src="assets/previews/saat-cinta-tergadai.mp4"></video>
+            <img id="rush" loading="lazy" src="assets/edition/js-board.webp" alt="">
+            <img id="graded" hidden loading="lazy" src="assets/edition/js-cut.webp" alt="">
+            <video id="scene" hidden playsinline muted controls preload="none" src="assets/previews/j-s-surprise-video.mp4" aria-label="J&amp;S Surprise Video"></video>
             <div id="wipe" hidden><span>Before</span><span>After</span><i>↔</i>
               <input type="range" min="0" max="100" value="50" aria-label="Compare source with showreel">
             </div>
           </div>
           <div class="notes">
-            <small>Saat Cinta Tergadai</small>
+            <small>J&amp;S Surprise Video</small>
             <h3></h3><p></p>
             <button id="swap" type="button" hidden></button>
             <button id="advance" type="button"></button>
@@ -510,6 +510,6 @@
     <script src="language.js?v=20" defer></script>
     <script src="script.js?v=20" defer></script>
     <script src="studio.js?v=20" defer></script>
-    <script src="edition.js?v=20" defer></script>
+    <script src="edition.js?v=js21" defer></script>
   </body>
 </html>
