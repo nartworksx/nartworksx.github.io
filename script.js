@@ -165,6 +165,8 @@ const projects = [
     categoryLabel: "AI content",
     meta: "Wedding surprise",
     image: "assets/images/j-s-surprise-video.jpg",
+    video: "assets/watch/js-1080.mp4",
+    playFromArchive: true,
     imageAlt: "Scene artwork for J&S Surprise Video",
     roles: [
       "AI script and storyboard",
@@ -354,6 +356,9 @@ function projectArtwork(project, thumbnail = false) {
 }
 
 function cardMarkup(project, index) {
+  const action = project.playFromArchive
+    ? (bm ? "Tonton video penuh" : "Watch full film")
+    : (bm ? "Lihat butiran" : "View details for");
   const visual = project.image
     ? projectArtwork(project, true)
     : `<div class="project-placeholder" aria-hidden="true"><span>${escapeHTML(project.title)}</span></div>`;
@@ -362,13 +367,14 @@ function cardMarkup(project, index) {
     <article class="project-card reveal" data-category="${project.category}" data-index="${index}">
       ${visual}
       <div class="project-shade" aria-hidden="true"></div>
+      ${project.playFromArchive ? '<span class="film-badge" aria-hidden="true">▶ 1080p · 02:26</span>' : ""}
       <span class="project-index" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>
       <div class="project-info">
         <p class="project-category">${escapeHTML(project.categoryLabel)}</p>
         <h3>${escapeHTML(project.title)}</h3>
         <p>${escapeHTML(project.meta)}</p>
       </div>
-      <button class="project-open" type="button" aria-label="View details for ${escapeHTML(project.title)}"></button>
+      <button class="project-open" type="button" aria-label="${action} ${escapeHTML(project.title)}"></button>
     </article>`;
 }
 
@@ -416,7 +422,7 @@ function renderProjects(filter = currentFilter) {
   observeReveals(grid);
 }
 
-function openProject(index) {
+function openProject(index, play = false) {
   const project = projects[index];
   document.dispatchEvent(new CustomEvent("project-view", {detail:project.title}));
   modalCategory.textContent = project.categoryLabel;
@@ -427,7 +433,7 @@ function openProject(index) {
   modalDirector.hidden = !project.director;
 
   modalVisual.classList.toggle("is-placeholder", !project.image);
-  modal.classList.toggle("wide-player", Boolean(project.video && project.landscapeArtwork));
+  modal.classList.toggle("wide-player", Boolean(project.video && (project.landscapeArtwork || project.playFromArchive)));
   modalVisual.style.backgroundImage = project.image ? `url("${project.image}")` : "";
   modalVisual.innerHTML = project.landscapeArtwork ? projectArtwork(project) : "";
   if (project.video) {
@@ -458,6 +464,10 @@ function openProject(index) {
     modal.showModal();
   } else {
     modal.setAttribute("open", "");
+  }
+  if (play && project.video) {
+    // Keep native controls available if the browser requires a second gesture.
+    modalVisual.querySelector("video").play().catch(() => {});
   }
 }
 
@@ -873,14 +883,16 @@ function installPreviews() {
     if (!card) return;
     const touch = event.pointerType === "touch" || event.pointerType === "pen" ||
       (!event.pointerType && event.detail && matchMedia("(hover: none)").matches);
-    if (touch && enabled && card.closest(".poster-track") && touched !== card) {
+    const index = Number(card.dataset.index);
+    const direct = projects[index].playFromArchive;
+    if (!direct && touch && enabled && card.closest(".poster-track") && touched !== card) {
       touched = card;
       hovered = focused = null;
       choose();
       return;
     }
     touched = null;
-    openProject(Number(card.dataset.index));
+    openProject(index, direct);
   });
   document.addEventListener("pointerdown", event => {
     if (touched && !touched.contains(event.target)) {

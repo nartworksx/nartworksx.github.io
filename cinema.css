@@ -163,6 +163,12 @@
   contain:layout paint; background:#141414;
 }
 #project-grid:not(.listing) .project-image { filter:none; }
+.film-badge {
+  position:absolute; z-index:3; top:8px; left:8px; pointer-events:none;
+  background:#080808ee; color:var(--accent); border-radius:3px;
+  padding:5px 7px; font:700 11px/1.2 monospace;
+}
+.listing .film-badge { display:none; }
 #project-grid:not(.listing) .project-index,
 #project-grid:not(.listing) .project-info p:last-child,
 #project-grid:not(.listing) .project-open::before,
